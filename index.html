@@ -1,0 +1,1562 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>五目並べ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    color-scheme: dark;
+    --bg:#07090c; --panel:#11161c; --panel2:#0b1016; --ink:#eafcff; --muted:#8fb4c4;
+    --line:rgba(56,225,255,.42); --cyan:#38e1ff; --cyan-soft:#a5f3ff;
+    --cyan-dim:rgba(56,225,255,.6); --socket:#02070f;
+    --you:#ffe600; --you-deep:#d9a400; --you-gloss:#fff9a8; --you-glow:rgba(255,230,0,.85);
+    --bot:#ff2ea6; --bot-deep:#c4007a; --bot-gloss:#ffb3dd; --bot-glow:rgba(255,46,166,.85);
+    --amber:#ffb000; --metal:#1a2129; --metal-hi:#2b3540;
+    --mono:"DotGothic16",monospace;
+    --industrial:"Zen Kaku Gothic New",system-ui,sans-serif;
+    --shadow:0 18px 44px rgba(0,0,0,.65);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Zen Kaku Gothic New",system-ui,sans-serif;
+    background:
+      radial-gradient(900px 420px at 50% -10%, rgba(56,225,255,.10), transparent 70%),
+      radial-gradient(700px 360px at 90% 110%, rgba(255,46,166,.06), transparent 70%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.014) 0 1px, transparent 1px 3px),
+      linear-gradient(180deg,#0b0f14,#05070a 60%,#04060a);
+    color:var(--ink); min-height:100dvh;
+    padding:16px 12px max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    -webkit-tap-highlight-color:transparent;
+  }
+  main{max-width:600px;margin:0 auto}
+  button{font-family:inherit;cursor:pointer;min-height:2.75rem}
+  button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+  .plate{font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--cyan-dim);text-transform:uppercase}
+
+  /* riveted instrument panel */
+  .panel,.score,.controls,.status,.timer{
+    background:
+      radial-gradient(circle at 10px 10px, #3a4654 0 2.5px, #0a0e13 3px 4px, transparent 4.5px),
+      radial-gradient(circle at calc(100% - 10px) 10px, #3a4654 0 2.5px, #0a0e13 3px 4px, transparent 4.5px),
+      radial-gradient(circle at 10px calc(100% - 10px), #3a4654 0 2.5px, #0a0e13 3px 4px, transparent 4.5px),
+      radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), #3a4654 0 2.5px, #0a0e13 3px 4px, transparent 4.5px),
+      linear-gradient(180deg,var(--metal-hi),var(--panel) 14%,var(--panel2));
+    border:1px solid #333f4c; border-radius:8px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.09), inset 0 0 0 1px rgba(0,0,0,.55), var(--shadow);
+  }
+
+  .sysbar{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);
+    font-size:11px;letter-spacing:.18em;color:var(--cyan-dim);padding:2px 2px 8px;
+    border-bottom:1px solid rgba(56,225,255,.22);text-transform:uppercase;white-space:nowrap}
+  .sysbar .pwr{color:#51ff9e;text-shadow:0 0 8px rgba(81,255,158,.8)}
+  .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:12px 2px 2px}
+  h1{font-family:var(--industrial);font-weight:900;transform:scaleY(1.18);transform-origin:left bottom;font-size:clamp(28px,7vw,38px);
+    letter-spacing:.02em;margin:6px 0 2px;line-height:1.1;color:var(--cyan-soft);
+    text-shadow:0 0 6px rgba(56,225,255,.9),0 0 20px rgba(56,225,255,.45)}
+  .spec-box{text-align:right;border:1px solid rgba(56,225,255,.3);border-radius:4px;
+    background:rgba(2,10,18,.75);padding:6px 10px 7px;box-shadow:inset 0 0 14px rgba(56,225,255,.12)}
+  .spec{font-family:var(--mono);color:var(--cyan);font-size:13px;letter-spacing:.1em;
+    white-space:nowrap;text-shadow:0 0 8px rgba(56,225,255,.65);margin-top:2px}
+
+  /* annunciator lamps */
+  .annunciator{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 0}
+  .lamp{border:1px solid #333f4c;border-radius:5px;background:linear-gradient(180deg,#161d25,#0a0f15);
+    padding:7px 4px 6px;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.07), inset 0 -8px 14px rgba(0,0,0,.5);
+    transition:background .2s, box-shadow .2s, color .2s}
+  .lamp .en{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:#5f7c8c}
+  .lamp .jp{display:block;font-size:12px;font-weight:900;color:#6d8a99;margin-top:1px;white-space:nowrap}
+  body:has(#sideYou.active) .lamp-you{background:linear-gradient(180deg,#fff3a0,var(--you) 55%,#c9a400);
+    box-shadow:0 0 16px var(--you-glow), inset 0 1px 0 #fff}
+  body:has(#sideYou.active) .lamp-you .en,body:has(#sideYou.active) .lamp-you .jp{color:#2a1e00}
+  body:has(#sideBot.active) .lamp-bot{background:linear-gradient(180deg,#ffc2e4,var(--bot) 55%,#b80072);
+    box-shadow:0 0 16px var(--bot-glow), inset 0 1px 0 #fff}
+  body:has(#sideBot.active) .lamp-bot .en,body:has(#sideBot.active) .lamp-bot .jp{color:#fff}
+  body:has(.status.is-thinking) .lamp-bot{animation:lampblink .55s steps(2,start) infinite}
+  body.timer-on .lamp-timer{background:linear-gradient(180deg,#ffd98a,var(--amber) 55%,#b97a00);
+    box-shadow:0 0 16px rgba(255,176,0,.75), inset 0 1px 0 #fff}
+  body.timer-on .lamp-timer .en,body.timer-on .lamp-timer .jp{color:#2a1a00}
+  body:has(#timer.warn) .lamp-warn{background:linear-gradient(180deg,#ff8ac8,#ff145f 55%,#a8003e);
+    box-shadow:0 0 20px rgba(255,20,95,.9), inset 0 1px 0 #fff;animation:lampblink .3s steps(2,start) infinite}
+  body:has(#timer.warn) .lamp-warn .en,body:has(#timer.warn) .lamp-warn .jp{color:#fff}
+  @keyframes lampblink{50%{filter:brightness(.55)}}
+
+  .score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;
+    padding:14px 16px 12px;margin:8px 0 10px}
+  .side{display:flex;align-items:center;gap:8px;font-weight:900;font-size:16px;flex-wrap:wrap}
+  .side.bot{justify-content:flex-end}
+  .side .num{font-family:var(--mono);font-size:28px;line-height:1;color:var(--cyan-soft);
+    background:#020a12;border:1px solid rgba(56,225,255,.3);border-radius:4px;padding:3px 8px;
+    box-shadow:inset 0 0 12px rgba(56,225,255,.18);text-shadow:0 0 9px rgba(56,225,255,.8)}
+  .side .count{font-family:var(--mono);font-size:15px;color:var(--cyan-soft);display:none}
+  body.game-othello .side .count{display:inline}
+  .first-badge{display:none;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:#03222e;background:var(--cyan);
+    border-radius:2px;padding:2px 6px;box-shadow:0 0 9px rgba(56,225,255,.7)}
+  .side.is-first .first-badge{display:inline-block}
+  #sideYou.active .name{color:var(--you);text-shadow:0 0 10px var(--you-glow)}
+  #sideBot.active .name{color:var(--bot);text-shadow:0 0 10px var(--bot-glow)}
+  .draws{text-align:center;color:var(--muted);font-size:11px;font-weight:700;line-height:1.3;font-family:var(--mono);letter-spacing:.14em}
+  .draws .num{font-size:20px;color:var(--ink)}
+  .mini-disc{width:22px;height:22px;border-radius:50%;flex:none}
+  .mini-disc.you{background:radial-gradient(circle at 34% 28%, var(--you-gloss), var(--you) 58%, var(--you-deep));box-shadow:0 0 10px var(--you-glow), inset 0 -3px 0 rgba(0,0,0,.22)}
+  .mini-disc.bot{background:radial-gradient(circle at 34% 28%, var(--bot-gloss), var(--bot) 58%, var(--bot-deep));box-shadow:0 0 10px var(--bot-glow), inset 0 -3px 0 rgba(0,0,0,.22)}
+
+  /* win-rate gauge */
+  .rate{grid-column:1/-1;border-top:1px dashed rgba(56,225,255,.28);padding-top:10px;margin-top:4px}
+  .rate-head{display:flex;align-items:baseline;gap:10px}
+  .rate-label{font-weight:900;font-size:13px;color:var(--cyan-soft);letter-spacing:.14em}
+  .rate-label small{font-family:var(--mono);font-weight:400;font-size:10px;color:var(--cyan-dim);letter-spacing:.2em;margin-left:6px}
+  .rate-pct{font-family:var(--mono);font-size:32px;line-height:1;color:var(--you);
+    text-shadow:0 0 10px var(--you-glow),0 0 22px rgba(255,230,0,.4);min-width:3.4ch}
+  .rate-pct.empty{color:var(--muted);text-shadow:none}
+  .rate-detail{margin-left:auto;color:var(--muted);font-size:12px;font-weight:700;text-align:right;white-space:nowrap}
+  .rate-track{position:relative;display:flex;height:18px;margin-top:8px;border:1px solid var(--line);
+    border-radius:3px;background:#020a12;overflow:hidden;
+    box-shadow:inset 0 0 12px rgba(56,225,255,.2),0 0 10px rgba(56,225,255,.14)}
+  .rate-track::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+    background:repeating-linear-gradient(90deg, rgba(2,8,14,.85) 0 2px, transparent 2px 10px)}
+  .rate-you,.rate-bot{height:100%;width:0;transition:width .7s cubic-bezier(.2,.8,.25,1)}
+  .rate-you{background:linear-gradient(180deg,var(--you-gloss),var(--you) 45%,var(--you-deep));box-shadow:0 0 14px var(--you-glow)}
+  .rate-bot{background:linear-gradient(180deg,var(--bot-gloss),var(--bot) 45%,var(--bot-deep));box-shadow:0 0 14px var(--bot-glow)}
+  .rate-mid{position:absolute;left:50%;top:-1px;bottom:-1px;width:2px;margin-left:-1px;z-index:3;
+    background:#fff;box-shadow:0 0 8px rgba(165,243,255,.95)}
+  .rate-scale{position:relative;height:14px;font-family:var(--mono);font-size:10px;color:var(--cyan-dim);margin-top:3px}
+  .rate-scale span{position:absolute;transform:translateX(-50%)}
+  .rate-scale span::before{content:"";position:absolute;left:50%;top:-4px;width:1px;height:4px;background:var(--cyan-dim)}
+  .rate-ends{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;font-weight:900}
+  .rate-ends .you{color:var(--you)} .rate-ends .bot{color:var(--bot)}
+  .rate-ends .mid{font-family:var(--mono);color:var(--muted);font-size:10px;letter-spacing:.18em}
+  .rate.flash .rate-track{animation:rateflash .7s ease-out}
+  @keyframes rateflash{0%{box-shadow:inset 0 0 12px rgba(56,225,255,.2),0 0 24px rgba(56,225,255,.95)}
+    100%{box-shadow:inset 0 0 12px rgba(56,225,255,.2),0 0 10px rgba(56,225,255,.14)}}
+
+  .status{min-height:46px;display:flex;align-items:center;justify-content:center;gap:10px;
+    font-size:18px;font-weight:900;text-align:center;margin:0 0 8px;padding:8px 14px;
+    text-shadow:0 0 12px rgba(56,225,255,.35)}
+  .status .msg-plate{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--cyan-dim);
+    border:1px solid rgba(56,225,255,.3);border-radius:2px;padding:2px 5px;flex:none}
+  .status .thinking{display:none;gap:4px}
+  .status .thinking i{width:7px;height:7px;border-radius:50%;background:var(--bot);box-shadow:0 0 8px var(--bot-glow);animation:blink .9s infinite}
+  .status .thinking i:nth-child(2){animation-delay:.18s}
+  .status .thinking i:nth-child(3){animation-delay:.36s}
+  .status.is-thinking .thinking{display:inline-flex}
+  @keyframes blink{0%,100%{opacity:.2;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+
+  /* countdown instrument */
+  .timer{display:none;align-items:center;gap:10px;max-width:600px;margin:0 auto 10px;padding:10px 16px}
+  body.timer-on .timer{display:flex}
+  .timer .t-label{font-family:var(--mono);color:var(--amber);font-size:12px;letter-spacing:.12em;white-space:nowrap;
+    text-shadow:0 0 8px rgba(255,176,0,.6)}
+  .timer .t-track{position:relative;flex:1;height:16px;border:1px solid rgba(255,176,0,.5);border-radius:3px;background:#0d0902;overflow:hidden;
+    box-shadow:inset 0 0 12px rgba(255,176,0,.18)}
+  .timer .t-track::after{content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(90deg, rgba(5,3,0,.9) 0 2px, transparent 2px 12px)}
+  .timer .t-bar{height:100%;width:100%;background:linear-gradient(180deg,#ffe1a0,var(--amber) 50%,#b97a00);
+    box-shadow:0 0 12px rgba(255,176,0,.8)}
+  .timer .t-num{font-family:var(--mono);font-size:24px;min-width:58px;text-align:right;color:var(--amber);
+    background:#0d0902;border:1px solid rgba(255,176,0,.45);border-radius:3px;padding:1px 7px;
+    text-shadow:0 0 10px rgba(255,176,0,.85)}
+  .timer.warn .t-bar{background:linear-gradient(180deg,#ffb3dd,var(--bot) 50%,var(--bot-deep));box-shadow:0 0 14px var(--bot-glow)}
+  .timer.warn .t-num,.timer.warn .t-label{color:var(--bot);text-shadow:0 0 10px var(--bot-glow)}
+  .timer.warn .t-num{border-color:var(--bot)}
+  .timer.warn{animation:timerpulse .25s ease-in-out infinite alternate}
+  @keyframes timerpulse{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+  .timer.idle{opacity:.55}
+
+  /* MFD bezel */
+  .stage{position:relative;max-width:580px;margin:0 auto;padding:26px 12px 10px;border-radius:10px;
+    background:
+      radial-gradient(circle at 12px 12px, #46545f 0 3px, #0a0e13 3.5px 5px, transparent 5.5px),
+      radial-gradient(circle at calc(100% - 12px) 12px, #46545f 0 3px, #0a0e13 3.5px 5px, transparent 5.5px),
+      radial-gradient(circle at 12px calc(100% - 12px), #46545f 0 3px, #0a0e13 3.5px 5px, transparent 5.5px),
+      radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), #46545f 0 3px, #0a0e13 3.5px 5px, transparent 5.5px),
+      linear-gradient(180deg,#232d37,#12181f 18%,#0b1016);
+    border:1px solid #3a4654;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 0 1px rgba(0,0,0,.6), var(--shadow)}
+  .mfd-head{position:absolute;top:6px;left:34px;right:34px;display:flex;justify-content:space-between;
+    font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--cyan-dim);text-transform:uppercase;white-space:nowrap}
+  .mfd-head .rec{color:var(--bot);text-shadow:0 0 8px var(--bot-glow)}
+  .corner{position:absolute;width:22px;height:22px;z-index:7;pointer-events:none;
+    border:0 solid var(--cyan);filter:drop-shadow(0 0 5px rgba(56,225,255,.8))}
+  .corner.tl{top:20px;left:6px;border-top-width:2px;border-left-width:2px}
+  .corner.tr{top:20px;right:6px;border-top-width:2px;border-right-width:2px}
+  .corner.bl{bottom:4px;left:6px;border-bottom-width:2px;border-left-width:2px}
+  .corner.br{bottom:4px;right:6px;border-bottom-width:2px;border-right-width:2px}
+  .preview{position:relative;height:58px;display:none}
+  body.game-connect .preview{display:block}
+  .ghost{position:absolute;top:50%;width:11.7%;aspect-ratio:1;border-radius:50%;
+    transform:translate(-50%,-50%);opacity:0;transition:left .13s ease,opacity .15s ease;
+    box-shadow:0 0 16px var(--you-glow), inset 0 -4px 0 rgba(0,0,0,.22);pointer-events:none}
+  .ghost.show{opacity:.95}
+  .ghost.you{background:radial-gradient(circle at 34% 28%, var(--you-gloss), var(--you) 58%, var(--you-deep))}
+  .hint-arrow{position:absolute;top:-2px;transform:translateX(-50%);font-size:20px;color:var(--cyan);
+    opacity:0;transition:left .15s ease,opacity .15s ease;pointer-events:none;line-height:1;
+    text-shadow:0 0 10px rgba(56,225,255,.9)}
+  .hint-arrow.show{opacity:1;animation:bob .7s ease-in-out infinite alternate}
+  @keyframes bob{from{margin-top:0}to{margin-top:5px}}
+  .board{position:relative;border-radius:5px;
+    background:
+      linear-gradient(rgba(56,225,255,.14) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56,225,255,.14) 1px, transparent 1px),
+      radial-gradient(120% 120% at 50% 0%, #0a2036, #030b15 74%);
+    border:2px solid var(--cyan);
+    box-shadow:0 0 16px rgba(56,225,255,.5),0 0 44px rgba(56,225,255,.2),
+      inset 0 0 30px rgba(56,225,255,.14), inset 0 0 90px rgba(0,0,0,.55);
+    overflow:hidden}
+  .board::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;
+    background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px),
+      linear-gradient(115deg, rgba(165,243,255,.07), transparent 42%)}
+  .row-nums{position:absolute;inset:0;z-index:6;display:grid;pointer-events:none;
+    font-family:var(--mono);font-size:10px;color:rgba(165,243,255,.75);
+    text-shadow:0 0 6px rgba(56,225,255,.8)}
+  .row-nums span{display:flex;align-items:center;padding-left:4px}
+  .col-hl{position:absolute;top:0;bottom:0;background:rgba(56,225,255,.13);
+    box-shadow:inset 1px 0 0 rgba(56,225,255,.45), inset -1px 0 0 rgba(56,225,255,.45);
+    opacity:0;transition:left .13s ease,opacity .15s ease;pointer-events:none}
+  .col-hl.show{opacity:1}
+  .cells{position:absolute;inset:0;display:grid}
+  .cell{display:flex;align-items:center;justify-content:center;position:relative}
+  .socket{width:82%;aspect-ratio:1;border-radius:50%;
+    background:radial-gradient(circle at 50% 42%, #0a1e33, var(--socket) 74%);
+    box-shadow:inset 0 4px 9px rgba(0,0,0,.85), inset 0 -2px 3px rgba(165,243,255,.16),
+      0 0 0 2px rgba(56,225,255,.72), 0 0 10px rgba(56,225,255,.45);
+    display:flex;align-items:center;justify-content:center}
+  body.game-gomoku .socket{width:78%}
+  .disc{width:94%;aspect-ratio:1;border-radius:50%;position:relative;transform:scale(0)}
+  .disc.you{background:radial-gradient(circle at 34% 28%, var(--you-gloss), var(--you) 55%, var(--you-deep))}
+  .disc.bot{background:radial-gradient(circle at 34% 28%, var(--bot-gloss), var(--bot) 55%, var(--bot-deep))}
+  .disc.you.placed{transform:scale(1);box-shadow:0 0 13px var(--you-glow),0 0 30px rgba(255,230,0,.4), inset 0 -5px 0 rgba(0,0,0,.18)}
+  .disc.bot.placed{transform:scale(1);box-shadow:0 0 13px var(--bot-glow),0 0 30px rgba(255,46,166,.4), inset 0 -5px 0 rgba(0,0,0,.18)}
+  .disc.placed::after{content:"";position:absolute;inset:17%;border-radius:50%;
+    border:2px solid rgba(0,0,0,.2);box-shadow:inset 0 2px 3px rgba(255,255,255,.4)}
+  .disc.last::before{content:"";position:absolute;left:50%;top:50%;width:16%;aspect-ratio:1;border-radius:50%;
+    transform:translate(-50%,-50%);background:rgba(4,10,18,.65);z-index:1;
+    box-shadow:0 0 0 2px rgba(255,255,255,.75)}
+  .disc.win{animation:winpulse .65s ease-in-out infinite alternate}
+  @keyframes winpulse{
+    from{filter:brightness(1);box-shadow:0 0 0 3px rgba(255,255,255,0),0 0 12px rgba(255,255,255,.25)}
+    to{filter:brightness(1.3);box-shadow:0 0 0 4px rgba(255,255,255,.95),0 0 26px rgba(255,255,255,.75)}}
+  .disc.flip{animation:flipdisc .45s ease-in-out}
+  @keyframes flipdisc{0%{transform:scaleX(1)}50%{transform:scaleX(.08);filter:brightness(1.7)}100%{transform:scaleX(1)}}
+  .legal-dot{position:absolute;left:50%;top:50%;width:22%;aspect-ratio:1;border-radius:50%;
+    transform:translate(-50%,-50%);background:rgba(56,225,255,.55);
+    box-shadow:0 0 10px rgba(56,225,255,.9), inset 0 0 0 2px rgba(165,243,255,.8);
+    pointer-events:none;display:none;z-index:2}
+  .legal-dot.show{display:block;animation:legalpulse .9s ease-in-out infinite alternate}
+  @keyframes legalpulse{from{opacity:.45}to{opacity:1}}
+  .falling{position:absolute;border-radius:50%;pointer-events:none;z-index:3}
+  .falling.you{background:radial-gradient(circle at 34% 28%, var(--you-gloss), var(--you) 55%, var(--you-deep));box-shadow:0 0 16px var(--you-glow), inset 0 -5px 0 rgba(0,0,0,.18)}
+  .falling.bot{background:radial-gradient(circle at 34% 28%, var(--bot-gloss), var(--bot) 55%, var(--bot-deep));box-shadow:0 0 16px var(--bot-glow), inset 0 -5px 0 rgba(0,0,0,.18)}
+  .falling::after{content:"";position:absolute;inset:17%;border-radius:50%;border:2px solid rgba(0,0,0,.2)}
+  .col-btns,.cell-btns{position:absolute;left:0;right:0;top:0;bottom:0;z-index:4;display:grid}
+  .col-btns{display:none}
+  body.game-connect .col-btns{display:grid}
+  body.game-connect .cell-btns{display:none}
+  .col-btns button,.cell-btns button{background:transparent;border:0;padding:0;min-height:0;border-radius:0;position:relative}
+  .col-btns button:focus-visible,.cell-btns button:focus-visible{outline:none;box-shadow:inset 0 0 0 3px var(--cyan)}
+  .col-btns button:disabled,.cell-btns button:disabled{cursor:default}
+  .cell-btns button.selected{box-shadow:inset 0 0 0 2px rgba(56,225,255,.65);border-radius:4px}
+  .cell-btns button:not(:disabled):hover::after,
+  .cell-btns button.selected:not(:disabled)::after{
+    content:"";position:absolute;left:50%;top:50%;width:74%;aspect-ratio:1;
+    transform:translate(-50%,-50%);border-radius:50%;
+    background:radial-gradient(circle at 34% 28%, var(--you-gloss), var(--you) 58%, var(--you-deep));
+    opacity:.45;box-shadow:0 0 16px var(--you-glow);pointer-events:none}
+  .cell-btns button.hinted::before{
+    content:"";position:absolute;left:50%;top:50%;width:88%;aspect-ratio:1;
+    transform:translate(-50%,-50%);border-radius:50%;border:3px solid #fff;
+    box-shadow:0 0 14px rgba(56,225,255,.95), inset 0 0 10px rgba(56,225,255,.6);
+    animation:hintpulse .7s ease-in-out infinite alternate;pointer-events:none;z-index:1}
+  @keyframes hintpulse{from{transform:translate(-50%,-50%) scale(.94);opacity:.75}
+    to{transform:translate(-50%,-50%) scale(1.03);opacity:1}}
+
+  /* compass roulette */
+  .roulette{position:absolute;inset:0;z-index:8;border-radius:10px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;
+    background:rgba(2,6,12,.82);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+    opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s;
+    padding:16px;text-align:center;pointer-events:none}
+  .roulette.show{opacity:1;visibility:visible}
+  .roulette .cap{font-family:var(--mono);color:var(--cyan-soft);letter-spacing:.24em;
+    font-size:14px;text-shadow:0 0 10px rgba(56,225,255,.9);text-transform:uppercase}
+  .roulette .cap b{font-family:"DotGothic16",monospace;font-weight:400;letter-spacing:.14em}
+  .wheel-wrap{position:relative;width:min(68vw,300px);aspect-ratio:1}
+  .wheel-wrap::before{content:"";position:absolute;inset:-16px;border-radius:50%;
+    background:repeating-conic-gradient(from -1deg, rgba(165,243,255,.95) 0deg 1.6deg, transparent 1.6deg 10deg);
+    -webkit-mask:radial-gradient(closest-side, transparent 88%, #000 89%);
+    mask:radial-gradient(closest-side, transparent 88%, #000 89%);
+    filter:drop-shadow(0 0 5px rgba(56,225,255,.7))}
+  .wheel-wrap::after{content:"";position:absolute;inset:-22px;border-radius:50%;
+    border:1px solid rgba(56,225,255,.45);box-shadow:inset 0 0 24px rgba(56,225,255,.14)}
+  .cardinal{position:absolute;z-index:2;font-family:var(--mono);font-size:14px;color:var(--cyan-soft);
+    text-shadow:0 0 8px rgba(56,225,255,.9);transform:translate(-50%,-50%)}
+  .cardinal.n{left:50%;top:-30px;color:var(--bot);text-shadow:0 0 9px var(--bot-glow)}
+  .cardinal.e{left:calc(100% + 30px);top:50%}
+  .cardinal.s{left:50%;top:calc(100% + 30px)}
+  .cardinal.w{left:-30px;top:50%}
+  .pointer{position:absolute;left:50%;top:-13px;transform:translateX(-50%);z-index:3;width:0;height:0;
+    border-left:13px solid transparent;border-right:13px solid transparent;
+    border-top:26px solid var(--amber);filter:drop-shadow(0 0 8px rgba(255,176,0,.9))}
+  .wheel{position:absolute;inset:0;border-radius:50%;
+    background:conic-gradient(from 0deg, var(--you) 0deg 180deg, var(--bot) 180deg 360deg);
+    border:5px solid #2b3540;outline:2px solid var(--cyan);
+    box-shadow:0 0 22px rgba(56,225,255,.6),0 0 54px rgba(255,46,166,.28), inset 0 0 0 3px rgba(0,0,0,.16), inset 0 0 60px rgba(0,0,0,.35);
+    will-change:transform}
+  .wheel::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;
+    background:rgba(255,255,255,.92);box-shadow:0 0 8px rgba(255,255,255,.8)}
+  .wheel::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;
+    background:rgba(255,255,255,.35)}
+  .wheel-label{position:absolute;top:50%;transform:translate(-50%,-50%);font-weight:900;
+    font-size:clamp(19px,5.5vw,25px);letter-spacing:.06em;white-space:nowrap}
+  .wheel-label.you{left:75%;color:#241a00;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+  .wheel-label.bot{left:25%;color:#fff;text-shadow:0 1px 6px rgba(120,0,70,.8)}
+  .wheel-hub{position:absolute;left:50%;top:50%;width:21%;aspect-ratio:1;border-radius:50%;
+    transform:translate(-50%,-50%);background:radial-gradient(circle at 38% 32%,#22303d,#04101e 72%);
+    border:3px solid var(--cyan);
+    box-shadow:0 0 14px rgba(56,225,255,.7), inset 0 2px 4px rgba(255,255,255,.25);
+    display:flex;align-items:center;justify-content:center;
+    font-family:"DotGothic16",monospace;font-size:clamp(18px,5vw,24px);color:var(--cyan-soft)}
+  .roulette .result{min-height:40px;font-size:clamp(23px,6.5vw,31px);font-weight:900;color:#fff;
+    text-shadow:0 0 14px rgba(56,225,255,.65);letter-spacing:.04em}
+  .roulette .result .dot{display:inline-block;width:.72em;height:.72em;border-radius:50%;
+    margin-right:.35em;vertical-align:-.05em}
+  .roulette .result .dot.you{background:var(--you);box-shadow:0 0 12px var(--you-glow)}
+  .roulette .result .dot.bot{background:var(--bot);box-shadow:0 0 12px var(--bot-glow)}
+  .col-nums{display:grid;margin:6px 0 2px;
+    font-family:var(--mono);color:var(--cyan-dim);font-size:13px;text-align:center}
+  .col-nums span{border-top:1px solid rgba(56,225,255,.35);padding-top:3px;position:relative}
+  .col-nums span::before{content:"";position:absolute;left:50%;top:-1px;width:1px;height:5px;background:var(--cyan-dim)}
+  .col-nums span.hinted{color:var(--you);text-shadow:0 0 9px var(--you-glow)}
+
+  /* cockpit controls */
+  .controls{padding:16px 16px 14px;margin-top:12px;display:grid;gap:13px}
+  .ctl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .ctl-label{font-weight:900;font-size:14px;min-width:76px;line-height:1.25}
+  .ctl-label small{display:block;font-family:var(--mono);font-weight:400;font-size:9px;
+    letter-spacing:.22em;color:var(--cyan-dim);text-transform:uppercase}
+  .seg{display:flex;background:#05090f;border:1px solid #333f4c;border-radius:6px;
+    padding:3px;gap:3px;flex:1;min-width:220px;
+    box-shadow:inset 0 2px 8px rgba(0,0,0,.8)}
+  .seg button{flex:1;border:1px solid #2b3540;background:linear-gradient(180deg,#202933,#121922);
+    color:var(--muted);white-space:nowrap;font-weight:900;font-size:15px;border-radius:4px;
+    padding:8px 4px;min-height:42px;position:relative;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.1), 0 2px 0 #05080c}
+  .seg button::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;
+    background:#31404e;margin-right:7px;vertical-align:2px;box-shadow:inset 0 1px 2px rgba(0,0,0,.8)}
+  .seg button:active{transform:translateY(1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 0 #05080c}
+  .seg button[aria-pressed="true"]{background:linear-gradient(180deg,#8ff0ff,var(--cyan) 55%,#0e9fc4);
+    color:#03222e;border-color:var(--cyan);box-shadow:0 0 14px rgba(56,225,255,.7), inset 0 1px 0 #fff}
+  .seg button[aria-pressed="true"]::before{background:#03222e;box-shadow:0 0 7px rgba(3,34,46,.9)}
+  #gameSeg button{font-size:14px}
+  #timerSeg button[data-timer="on"][aria-pressed="true"]{background:linear-gradient(180deg,#ffc2e4,var(--bot) 55%,#b80072);
+    color:#fff;border-color:var(--bot);box-shadow:0 0 14px var(--bot-glow), inset 0 1px 0 #fff}
+  #timerSeg button[data-timer="on"][aria-pressed="true"]::before{background:#fff;box-shadow:0 0 7px #fff}
+  .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .actions button{border:1px solid #3a4654;background:linear-gradient(180deg,#232d37,#121922);
+    color:var(--ink);font-weight:900;font-size:15px;border-radius:6px;padding:10px 4px;min-height:50px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 3px 0 #05080c, 0 5px 10px rgba(0,0,0,.45)}
+  .actions button::before{content:"";display:block;width:8px;height:8px;border-radius:50%;
+    background:var(--cyan);margin:0 auto 4px;box-shadow:0 0 8px rgba(56,225,255,.9)}
+  .actions button:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 1px 0 #05080c}
+  .actions button:disabled{opacity:.42;cursor:default;transform:none}
+  .actions button:disabled::before{background:#31404e;box-shadow:none}
+  .actions button.primary{background:linear-gradient(180deg,#fff3a0,var(--you) 55%,#c9a400);
+    border-color:var(--you);color:#241a00;box-shadow:0 0 16px rgba(255,230,0,.5), inset 0 1px 0 #fff, 0 3px 0 #6e5600}
+  .actions button.primary::before{background:#241a00;box-shadow:none}
+  .moves{font-family:var(--mono);color:var(--muted);font-size:13px;text-align:left;
+    margin:12px 0 0;min-height:20px;word-break:break-all;line-height:1.6;
+    background:#020a12;border:1px solid rgba(56,225,255,.28);border-radius:5px;padding:8px 12px;
+    box-shadow:inset 0 0 16px rgba(56,225,255,.1)}
+  .moves b{color:var(--cyan-soft);font-weight:400;text-shadow:0 0 8px rgba(56,225,255,.5)}
+  .help{color:var(--muted);font-size:13px;line-height:1.7;margin:10px 2px 0;text-align:center}
+  .help b{color:var(--ink)}
+  @media (max-width:430px){
+    .actions{grid-template-columns:repeat(2,1fr)}
+    .ctl-label{min-width:60px;font-size:13px}
+    .seg button{font-size:14px}
+    .seg button::before{margin-right:4px}
+    #gameSeg button{font-size:13px;padding:8px 2px}
+    .seg{min-width:0}
+    .spec{font-size:11px}
+    .side{font-size:14px;gap:6px}
+    .sysbar .sysbar-mid{display:none}
+    .lamp .jp{font-size:11px}
+    .status{font-size:16px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .disc.win,.hint-arrow.show,.status .thinking i,.cell-btns button.hinted::before,
+    .legal-dot.show,.timer.warn,.rate.flash .rate-track,
+    body:has(.status.is-thinking) .lamp-bot,body:has(#timer.warn) .lamp-warn{animation:none}
+    .ghost,.col-hl,.rate-you,.rate-bot{transition:none}
+  }
+
+  /* Toa-Heavy-Industries-like angular kanji: heavy straight gothic, tight, stretched */
+  .lamp .jp,.ctl-label,.seg button,.actions button,.status,.side .name,
+  .rate-label,.rate-ends,.draws,.help b,.wheel-label,.roulette .result{
+    font-family:var(--industrial);font-weight:900;letter-spacing:.01em}
+  .ctl-label,.lamp .jp,.rate-label{transform:scaleY(1.12);transform-origin:left center}
+  .lamp .jp{transform-origin:center}
+  .seg button,.actions button{letter-spacing:0}
+</style>
+</head>
+<body class="game-gomoku">
+<main>
+  <div class="sysbar" aria-hidden="true">
+    <span>SYS // BOARD-01</span>
+    <span class="sysbar-mid">MFD · GAME UNIT</span>
+    <span class="pwr">PWR ●</span>
+  </div>
+  <div class="top">
+    <div>
+      <div class="plate">MODE / SELECTED GAME</div>
+      <h1 id="title">五目並べ</h1>
+    </div>
+    <div class="spec-box">
+      <div class="plate">SPEC</div>
+      <div class="spec" id="spec">9 × 9 / ZERO GRAVITY</div>
+    </div>
+  </div>
+
+  <div class="annunciator" aria-hidden="true">
+    <div class="lamp lamp-you"><span class="en">YOUR TURN</span><span class="jp">あなた</span></div>
+    <div class="lamp lamp-bot"><span class="en">BOT TURN</span><span class="jp">BOT</span></div>
+    <div class="lamp lamp-timer"><span class="en">TIMER ARM</span><span class="jp">制限時間</span></div>
+    <div class="lamp lamp-warn"><span class="en">WARNING</span><span class="jp">警告</span></div>
+  </div>
+
+  <div class="score" aria-label="勝敗">
+    <div class="side" id="sideYou">
+      <span class="mini-disc you" aria-hidden="true"></span>
+      <span class="name">あなた</span>
+      <span class="first-badge">先手</span>
+      <span class="count" id="countYou" aria-label="あなたの駒数"></span>
+      <span class="num" id="scoreYou">0</span>
+    </div>
+    <div class="draws">引分 DRAW<br /><span class="num" id="scoreDraw">0</span></div>
+    <div class="side bot" id="sideBot">
+      <span class="num" id="scoreBot">0</span>
+      <span class="count" id="countBot" aria-label="BOTの駒数"></span>
+      <span class="first-badge">先手</span>
+      <span class="name">BOT</span>
+      <span class="mini-disc bot" aria-hidden="true"></span>
+    </div>
+    <div class="rate" id="rate">
+      <div class="rate-head">
+        <span class="rate-label">勝率<small>WIN RATE</small></span>
+        <span class="rate-pct empty" id="ratePct">--%</span>
+        <span class="rate-detail" id="rateDetail">まだ対局なし</span>
+      </div>
+      <div class="rate-track" id="rateTrack" role="img" aria-label="勝率 まだ対局なし">
+        <div class="rate-you" id="rateYou"></div>
+        <div class="rate-bot" id="rateBot"></div>
+        <div class="rate-mid" aria-hidden="true"></div>
+      </div>
+      <div class="rate-scale" aria-hidden="true">
+        <span style="left:0">0</span><span style="left:25%">25</span><span style="left:50%">50</span><span style="left:75%">75</span><span style="left:100%">100</span>
+      </div>
+      <div class="rate-ends" aria-hidden="true">
+        <span class="you">あなた</span><span class="mid">CENTER 50%</span><span class="bot">BOT</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="status" id="status" role="status" aria-live="polite">
+    <span class="msg-plate" aria-hidden="true">MSG</span>
+    <span id="statusText">あなたの番</span>
+    <span class="thinking" aria-hidden="true"><i></i><i></i><i></i></span>
+  </div>
+
+  <div class="timer idle" id="timer" aria-label="制限時間">
+    <span class="t-label">TIMER 5.0</span>
+    <div class="t-track"><div class="t-bar" id="timerBar"></div></div>
+    <span class="t-num" id="timerNum">5.0</span>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="mfd-head" aria-hidden="true"><span>MFD-01 // TACTICAL BOARD</span><span class="rec">● LIVE</span></div>
+    <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span>
+    <span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
+    <div class="preview" aria-hidden="true">
+      <div class="hint-arrow" id="hintArrow">▼</div>
+      <div class="ghost you" id="ghost"></div>
+    </div>
+    <div class="board" id="board">
+      <div class="col-hl" id="colHl"></div>
+      <div class="cells" id="cells"></div>
+      <div class="col-btns" id="colBtns"></div>
+      <div class="cell-btns" id="cellBtns"></div>
+      <div class="row-nums" id="rowNums" aria-hidden="true"></div>
+    </div>
+    <div class="col-nums" id="colNums" aria-hidden="true"></div>
+    <div class="roulette" id="roulette" aria-hidden="true">
+      <div class="cap">HDG SELECT // <b>先攻ルーレット</b></div>
+      <div class="wheel-wrap">
+        <span class="cardinal n" aria-hidden="true">N</span>
+        <span class="cardinal e" aria-hidden="true">E</span>
+        <span class="cardinal s" aria-hidden="true">S</span>
+        <span class="cardinal w" aria-hidden="true">W</span>
+        <div class="pointer"></div>
+        <div class="wheel" id="wheel">
+          <span class="wheel-label you">あなた</span>
+          <span class="wheel-label bot">BOT</span>
+          <span class="wheel-hub" id="wheelHub">五</span>
+        </div>
+      </div>
+      <div class="result" id="rouletteResult"></div>
+    </div>
+  </div>
+
+  <section class="controls" aria-label="設定と操作">
+    <div class="ctl-row">
+      <span class="ctl-label" id="gameLabel">ゲーム<small>GAME MODE</small></span>
+      <div class="seg" role="group" aria-labelledby="gameLabel" id="gameSeg">
+        <button type="button" data-game="gomoku" aria-pressed="true">五目 ZERO</button>
+        <button type="button" data-game="connect" aria-pressed="false">四目 GRAVITY</button>
+        <button type="button" data-game="othello" aria-pressed="false">オセロ</button>
+      </div>
+    </div>
+    <div class="ctl-row">
+      <span class="ctl-label" id="timerLabel">制限時間<small>TIMER</small></span>
+      <div class="seg" role="group" aria-labelledby="timerLabel" id="timerSeg">
+        <button type="button" data-timer="off" aria-pressed="true">OFF</button>
+        <button type="button" data-timer="on" aria-pressed="false">5秒</button>
+      </div>
+    </div>
+    <div class="ctl-row">
+      <span class="ctl-label" id="diffLabel">BOTの強さ<small>BOT LEVEL</small></span>
+      <div class="seg" role="group" aria-labelledby="diffLabel" id="diffSeg">
+        <button type="button" data-diff="weak" aria-pressed="false">よわい</button>
+        <button type="button" data-diff="normal" aria-pressed="true">ふつう</button>
+        <button type="button" data-diff="strong" aria-pressed="false">つよい</button>
+      </div>
+    </div>
+    <div class="ctl-row">
+      <span class="ctl-label" id="firstLabel">先手<small>FIRST MOVE</small></span>
+      <div class="seg" role="group" aria-labelledby="firstLabel" id="firstSeg">
+        <button type="button" data-first="roulette" aria-pressed="true">ルーレット</button>
+        <button type="button" data-first="you" aria-pressed="false">あなた</button>
+        <button type="button" data-first="bot" aria-pressed="false">BOT</button>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" id="hintBtn">ヒント</button>
+      <button type="button" id="undoBtn">一手戻す</button>
+      <button type="button" id="soundBtn" aria-pressed="true">音 ON</button>
+      <button type="button" id="restartBtn" class="primary">最初から</button>
+    </div>
+  </section>
+
+  <p class="moves" id="moves" aria-label="手順">手順 —</p>
+  <p class="help" id="help"></p>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var YOU = 1, BOT = 2;
+  var GAMES = {
+    gomoku:  { rows:9, cols:9, win:5, title:"五目並べ", spec:"9 × 9 / ZERO GRAVITY", hub:"五" },
+    connect: { rows:6, cols:7, win:4, title:"四目並べ", spec:"7 × 6 / GRAVITY", hub:"四" },
+    othello: { rows:8, cols:8, win:0, title:"オセロ",   spec:"8 × 8 / OTHELLO", hub:"オ" }
+  };
+  var game = "gomoku", ROWS = 9, COLS = 9, WIN = 5;
+  var board, heights, history, turn, gameOver, busy, winner, winSet, firstWho;
+  var flipMap = {}; // "r,c" -> delay ms, for othello flip animation
+  var difficulty = "normal", firstMode = "roulette";
+  var timerOn = false, timerId = null, timerDeadline = 0;
+  var wheelRotation = 0;
+  var selectedRow = 4, selectedCol = 4, hoverCol = null, hintMove = null;
+  var scores = {
+    gomoku:{you:0,bot:0,draw:0}, connect:{you:0,bot:0,draw:0}, othello:{you:0,bot:0,draw:0}
+  };
+  var soundOn = true, audioCtx = null, gameGen = 0;
+  var rateShown = null, rateAnimId = null, lastRateKey = "";
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var cellsEl = $("cells"), boardEl = $("board"), ghostEl = $("ghost"),
+      colHlEl = $("colHl"), hintArrowEl = $("hintArrow"),
+      statusEl = $("status"), statusTextEl = $("statusText");
+  var discEls = [], dotEls = [], colBtns = [], cellBtns = [], colNumEls = [];
+
+  function other(who){ return who === YOU ? BOT : YOU; }
+  function cloneBoard(bd){ return bd.map(function(r){ return r.slice(); }); }
+
+  /* ---------- board DOM (rebuilt per game) ---------- */
+  function buildBoardDOM(){
+    cellsEl.innerHTML = ""; $("colBtns").innerHTML = "";
+    var rowNumsEl = $("rowNums");
+    rowNumsEl.innerHTML = "";
+    rowNumsEl.style.gridTemplateRows = "repeat(" + ROWS + ",1fr)";
+    for (var rn = 0; rn < ROWS; rn++){
+      var rs = document.createElement("span");
+      rs.textContent = String(game === "othello" ? rn + 1 : ROWS - rn);
+      rowNumsEl.appendChild(rs);
+    }
+    $("cellBtns").innerHTML = ""; $("colNums").innerHTML = "";
+    discEls = []; dotEls = []; colBtns = []; cellBtns = []; colNumEls = [];
+    boardEl.style.aspectRatio = COLS + " / " + ROWS;
+    boardEl.style.backgroundSize =
+      "100% calc(100%/" + ROWS + "), calc(100%/" + COLS + ") 100%, cover";
+    cellsEl.style.gridTemplateColumns = "repeat(" + COLS + ",1fr)";
+    cellsEl.style.gridTemplateRows = "repeat(" + ROWS + ",1fr)";
+    $("cellBtns").style.gridTemplateColumns = "repeat(" + COLS + ",1fr)";
+    $("cellBtns").style.gridTemplateRows = "repeat(" + ROWS + ",1fr)";
+    $("colBtns").style.gridTemplateColumns = "repeat(" + COLS + ",1fr)";
+    $("colNums").style.gridTemplateColumns = "repeat(" + COLS + ",1fr)";
+    colHlEl.style.width = (100 / COLS) + "%";
+
+    for (var r = 0; r < ROWS; r++){
+      discEls.push([]); dotEls.push([]); cellBtns.push([]);
+      for (var c = 0; c < COLS; c++){
+        (function(row, col){
+          var cell = document.createElement("div"); cell.className = "cell";
+          var socket = document.createElement("div"); socket.className = "socket";
+          var disc = document.createElement("div"); disc.className = "disc";
+          var dot = document.createElement("div"); dot.className = "legal-dot";
+          socket.appendChild(disc); cell.appendChild(socket); cell.appendChild(dot);
+          cellsEl.appendChild(cell);
+          discEls[row].push(disc); dotEls[row].push(dot);
+
+          var b = document.createElement("button");
+          b.type = "button";
+          b.setAttribute("aria-label", cellLabel(row, col) + "に置く");
+          b.addEventListener("click", function(){ playerPlace(row, col); });
+          b.addEventListener("mouseenter", function(){ selectedRow = row; selectedCol = col; refreshPreview(); });
+          b.addEventListener("focus", function(){ selectedRow = row; selectedCol = col; refreshPreview(); });
+          $("cellBtns").appendChild(b);
+          cellBtns[row].push(b);
+        })(r, c);
+      }
+    }
+    for (var i = 0; i < COLS; i++){
+      (function(col){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("aria-label", (col + 1) + "列目に落とす");
+        b.addEventListener("click", function(){ playerDrop(col); });
+        b.addEventListener("mouseenter", function(){ hoverCol = col; selectedCol = col; refreshPreview(); });
+        b.addEventListener("mouseleave", function(){ hoverCol = null; refreshPreview(); });
+        b.addEventListener("focus", function(){ selectedCol = col; refreshPreview(); });
+        $("colBtns").appendChild(b);
+        colBtns.push(b);
+        var s = document.createElement("span");
+        s.textContent = game === "othello" ? "abcdefgh"[col] : String(col + 1);
+        $("colNums").appendChild(s); colNumEls.push(s);
+      })(i);
+    }
+  }
+  function cellLabel(row, col){
+    if (game === "othello") return "abcdefgh"[col] + (row + 1);
+    return (col + 1) + "列・下から" + (ROWS - row) + "段目";
+  }
+
+  /* ---------- sound ---------- */
+  function beep(freq, dur, type, gain, when){
+    if (!soundOn) return;
+    try{
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var t = audioCtx.currentTime + (when || 0);
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(gain || 0.08, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    }catch(e){}
+  }
+  function sndDrop(who){ beep(who === YOU ? 320 : 240, 0.12, "triangle", 0.10); beep(90, 0.09, "sine", 0.12, 0.01); }
+  function sndPlace(who){
+    beep(who === YOU ? 587 : 440, 0.14, "sine", 0.09);
+    beep(who === YOU ? 1175 : 880, 0.18, "sine", 0.045, 0.03);
+  }
+  function sndFlip(n){
+    for (var i = 0; i < Math.min(n, 8); i++) beep(700 + i * 90, 0.08, "sine", 0.05, i * 0.06);
+  }
+  function sndWin(){ [523,659,784,1047].forEach(function(f,i){ beep(f, 0.22, "triangle", 0.09, i*0.11); }); }
+  function sndLose(){ [392,330,262].forEach(function(f,i){ beep(f, 0.24, "triangle", 0.08, i*0.14); }); }
+
+  /* ---------- shared line rules (gomoku / connect) ---------- */
+  function emptyBoard(){
+    var b = [];
+    for (var r = 0; r < ROWS; r++){ var row = []; for (var c = 0; c < COLS; c++) row.push(0); b.push(row); }
+    return b;
+  }
+  function landingRow(ht, col){ return ht[col] < ROWS ? ROWS - 1 - ht[col] : -1; }
+  function winLine(bd, row, col, who, need){
+    var dirs = [[0,1],[1,0],[1,1],[1,-1]];
+    for (var d = 0; d < 4; d++){
+      var dr = dirs[d][0], dc = dirs[d][1], line = [[row,col]];
+      var r = row + dr, c = col + dc;
+      while (r >= 0 && r < ROWS && c >= 0 && c < COLS && bd[r][c] === who){ line.push([r,c]); r += dr; c += dc; }
+      r = row - dr; c = col - dc;
+      while (r >= 0 && r < ROWS && c >= 0 && c < COLS && bd[r][c] === who){ line.push([r,c]); r -= dr; c -= dc; }
+      if (line.length >= need) return line;
+    }
+    return null;
+  }
+  function boardFull(){
+    for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) if (!board[r][c]) return false;
+    return true;
+  }
+  function discCounts(bd){
+    var you = 0, bot = 0;
+    for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++){
+      if (bd[r][c] === YOU) you++; else if (bd[r][c] === BOT) bot++;
+    }
+    return { you: you, bot: bot };
+  }
+
+  /* ---------- gomoku AI: pattern windows + 2-ply for strong ---------- */
+  function gomokuCandidates(bd){
+    var any = false, out = [], seen = {};
+    for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) if (bd[r][c]) any = true;
+    if (!any) return [{ row: 4, col: 4 }];
+    for (var r2 = 0; r2 < ROWS; r2++) for (var c2 = 0; c2 < COLS; c2++){
+      if (!bd[r2][c2]) continue;
+      for (var dr = -2; dr <= 2; dr++) for (var dc = -2; dc <= 2; dc++){
+        var rr = r2 + dr, cc = c2 + dc, key = rr + "," + cc;
+        if (rr < 0 || rr >= ROWS || cc < 0 || cc >= COLS || bd[rr][cc] || seen[key]) continue;
+        seen[key] = true; out.push({ row: rr, col: cc });
+      }
+    }
+    return out;
+  }
+  var WIN_SCORE = [0, 18, 190, 2100, 32000, 1000000];
+  function gomokuCellScore(bd, row, col, who){
+    // sum over every 5-cell window through (row,col) as if `who` played there;
+    // windows containing the opponent are dead. Captures gaps (XXX_X) too.
+    var opp = other(who), dirs = [[0,1],[1,0],[1,1],[1,-1]], total = 0;
+    for (var d = 0; d < 4; d++){
+      var dr = dirs[d][0], dc = dirs[d][1];
+      for (var off = -4; off <= 0; off++){
+        var sr = row + dr * off, sc = col + dc * off;
+        var er = sr + dr * 4, ec = sc + dc * 4;
+        if (sr < 0 || sr >= ROWS || sc < 0 || sc >= COLS ||
+            er < 0 || er >= ROWS || ec < 0 || ec >= COLS) continue;
+        var mine = 1, dead = false; // the hypothetical disc itself
+        for (var k = 0; k < 5; k++){
+          var r = sr + dr * k, c = sc + dc * k;
+          if (r === row && c === col) continue;
+          if (bd[r][c] === who) mine++;
+          else if (bd[r][c] === opp){ dead = true; break; }
+        }
+        if (!dead) total += WIN_SCORE[mine];
+      }
+    }
+    // slight centre preference
+    total += (8 - Math.abs(row - 4) - Math.abs(col - 4)) * 2;
+    return total;
+  }
+  function rankGomoku(bd, who, deep){
+    var cands = gomokuCandidates(bd), opp = other(who), out = [];
+    for (var i = 0; i < cands.length; i++){
+      var m = cands[i];
+      var atk = gomokuCellScore(bd, m.row, m.col, who);
+      var def = gomokuCellScore(bd, m.row, m.col, opp);
+      out.push({ row: m.row, col: m.col, score: atk + def * 1.02, atk: atk });
+    }
+    out.sort(function(a,b){ return b.score - a.score; });
+    if (deep && out.length > 1 && out[0].atk < 1000000){
+      // 2-ply: after my move, opponent's best reply; then my best counter.
+      var top = out.slice(0, Math.min(8, out.length));
+      for (var t = 0; t < top.length; t++){
+        var mv = top[t];
+        bd[mv.row][mv.col] = who;
+        var replies = rankGomoku(bd, opp, false);
+        var oppBest = replies.length ? replies[0] : null;
+        var net = mv.score;
+        if (oppBest){
+          net -= oppBest.score * 0.72;
+          if (oppBest.atk >= 1000000) net -= 500000; // lets opponent complete five
+          bd[oppBest.row][oppBest.col] = opp;
+          var counters = rankGomoku(bd, who, false);
+          if (counters.length) net += counters[0].score * 0.45;
+          bd[oppBest.row][oppBest.col] = 0;
+        }
+        bd[mv.row][mv.col] = 0;
+        mv.score = net;
+      }
+      top.sort(function(a,b){ return b.score - a.score; });
+      return top.concat(out.slice(top.length));
+    }
+    return out;
+  }
+
+  /* ---------- connect AI: minimax (7x6, win 4) ---------- */
+  var C_WINDOWS = null, C_POS = [
+    [3,4,5,6,5,4,3],[4,6,8,10,8,6,4],[5,8,11,14,11,8,5],
+    [5,8,11,14,11,8,5],[4,6,8,10,8,6,4],[3,4,5,6,5,4,3]
+  ];
+  function connectWindows(){
+    if (C_WINDOWS) return C_WINDOWS;
+    C_WINDOWS = [];
+    var dirs = [[0,1],[1,0],[1,1],[1,-1]];
+    for (var r = 0; r < 6; r++) for (var c = 0; c < 7; c++) for (var d = 0; d < 4; d++){
+      var er = r + dirs[d][0] * 3, ec = c + dirs[d][1] * 3;
+      if (er < 0 || er >= 6 || ec < 0 || ec >= 7) continue;
+      var w = [];
+      for (var k = 0; k < 4; k++) w.push([r + dirs[d][0] * k, c + dirs[d][1] * k]);
+      C_WINDOWS.push(w);
+    }
+    return C_WINDOWS;
+  }
+  function evalConnect(bd, me){
+    var opp = other(me), score = 0, wins = connectWindows();
+    for (var r = 0; r < 6; r++){
+      if (bd[r][3] === me) score += 7; else if (bd[r][3] === opp) score -= 7;
+    }
+    for (var i = 0; i < wins.length; i++){
+      var w = wins[i], mine = 0, theirs = 0, empty = 0;
+      for (var k = 0; k < 4; k++){
+        var v = bd[w[k][0]][w[k][1]];
+        if (v === me) mine++; else if (v === opp) theirs++; else empty++;
+      }
+      if (mine === 4) score += 100000;
+      else if (mine === 3 && empty === 1) score += 140;
+      else if (mine === 2 && empty === 2) score += 16;
+      else if (mine === 1 && empty === 3) score += 2;
+      if (theirs === 3 && empty === 1) score -= 165;
+      else if (theirs === 2 && empty === 2) score -= 14;
+    }
+    return score;
+  }
+  function connectFull(ht){
+    for (var c = 0; c < 7; c++) if (ht[c] < 6) return false;
+    return true;
+  }
+  function minimaxConnect(bd, ht, depth, alpha, beta, toMove, me, lr, lc, lw){
+    if (lw && winLine(bd, lr, lc, lw, 4))
+      return lw === me ? 1000000 + depth * 1000 : -1000000 - depth * 1000;
+    if (connectFull(ht)) return 0;
+    if (depth === 0) return evalConnect(bd, me);
+    var order = [3,2,4,1,5,0,6], maximizing = toMove === me;
+    var best = maximizing ? -Infinity : Infinity;
+    for (var i = 0; i < 7; i++){
+      var col = order[i], row = ht[col] < 6 ? 5 - ht[col] : -1;
+      if (row < 0) continue;
+      bd[row][col] = toMove; ht[col]++;
+      var val = minimaxConnect(bd, ht, depth - 1, alpha, beta, other(toMove), me, row, col, toMove);
+      bd[row][col] = 0; ht[col]--;
+      if (maximizing){ if (val > best) best = val; if (best > alpha) alpha = best; }
+      else { if (val < best) best = val; if (best < beta) beta = best; }
+      if (alpha >= beta) break;
+    }
+    return best;
+  }
+  function rankConnect(who, depth){
+    var bd = cloneBoard(board), ht = heights.slice(), out = [];
+    var order = [3,2,4,1,5,0,6];
+    for (var i = 0; i < 7; i++){
+      var col = order[i], row = landingRow(ht, col);
+      if (row < 0) continue;
+      bd[row][col] = who; ht[col]++;
+      var val = minimaxConnect(bd, ht, depth - 1, -Infinity, Infinity, other(who), who, row, col, who);
+      bd[row][col] = 0; ht[col]--;
+      out.push({ row: row, col: col, score: val });
+    }
+    out.sort(function(a,b){ return b.score - a.score; });
+    return out;
+  }
+
+  /* ---------- othello rules + AI ---------- */
+  var O_DIRS = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+  function othelloFlips(bd, row, col, who){
+    if (bd[row][col]) return null;
+    var opp = other(who), flips = [];
+    for (var d = 0; d < 8; d++){
+      var dr = O_DIRS[d][0], dc = O_DIRS[d][1], line = [];
+      var r = row + dr, c = col + dc;
+      while (r >= 0 && r < 8 && c >= 0 && c < 8 && bd[r][c] === opp){
+        line.push([r, c]); r += dr; c += dc;
+      }
+      if (line.length && r >= 0 && r < 8 && c >= 0 && c < 8 && bd[r][c] === who)
+        flips = flips.concat(line);
+    }
+    return flips.length ? flips : null;
+  }
+  function othelloLegal(bd, who){
+    var out = [];
+    for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++){
+      var f = othelloFlips(bd, r, c, who);
+      if (f) out.push({ row: r, col: c, flips: f });
+    }
+    return out;
+  }
+  var O_WEIGHTS = [
+    [120,-25, 20,  5,  5, 20,-25,120],
+    [-25,-45, -5, -5, -5, -5,-45,-25],
+    [ 20, -5, 15,  3,  3, 15, -5, 20],
+    [  5, -5,  3,  3,  3,  3, -5,  5],
+    [  5, -5,  3,  3,  3,  3, -5,  5],
+    [ 20, -5, 15,  3,  3, 15, -5, 20],
+    [-25,-45, -5, -5, -5, -5,-45,-25],
+    [120,-25, 20,  5,  5, 20,-25,120]
+  ];
+  function evalOthello(bd, me){
+    var opp = other(me), score = 0, myDiscs = 0, oppDiscs = 0, empties = 0;
+    for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++){
+      var v = bd[r][c];
+      if (v === me){ score += O_WEIGHTS[r][c]; myDiscs++; }
+      else if (v === opp){ score -= O_WEIGHTS[r][c]; oppDiscs++; }
+      else empties++;
+    }
+    var myMob = othelloLegal(bd, me).length, oppMob = othelloLegal(bd, opp).length;
+    score += (myMob - oppMob) * 11;
+    if (oppMob === 0 && myMob > 0) score += 60;
+    if (myMob === 0 && oppMob > 0) score -= 60;
+    // disc count only really matters near the end
+    var discW = empties > 20 ? 0.5 : empties > 10 ? 2 : 8;
+    score += (myDiscs - oppDiscs) * discW;
+    return score;
+  }
+  function applyOthello(bd, move, who){
+    bd[move.row][move.col] = who;
+    move.flips.forEach(function(p){ bd[p[0]][p[1]] = who; });
+  }
+  function undoOthello(bd, move, who){
+    bd[move.row][move.col] = 0;
+    move.flips.forEach(function(p){ bd[p[0]][p[1]] = other(who); });
+  }
+  function minimaxOthello(bd, depth, alpha, beta, toMove, me){
+    var moves = othelloLegal(bd, toMove);
+    if (!moves.length){
+      var oppMoves = othelloLegal(bd, other(toMove));
+      if (!oppMoves.length){
+        var counts = { you:0, bot:0 };
+        for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++){
+          if (bd[r][c] === YOU) counts.you++; else if (bd[r][c] === BOT) counts.bot++;
+        }
+        var diff = (me === YOU ? counts.you - counts.bot : counts.bot - counts.you);
+        return diff * 1000 + (diff > 0 ? 100000 : diff < 0 ? -100000 : 0);
+      }
+      if (depth === 0) return evalOthello(bd, me);
+      return minimaxOthello(bd, depth - 1, alpha, beta, other(toMove), me); // pass
+    }
+    if (depth === 0) return evalOthello(bd, me);
+    moves.sort(function(a,b){
+      return O_WEIGHTS[b.row][b.col] - O_WEIGHTS[a.row][a.col];
+    });
+    var maximizing = toMove === me;
+    var best = maximizing ? -Infinity : Infinity;
+    for (var i = 0; i < moves.length; i++){
+      applyOthello(bd, moves[i], toMove);
+      var val = minimaxOthello(bd, depth - 1, alpha, beta, other(toMove), me);
+      undoOthello(bd, moves[i], toMove);
+      if (maximizing){ if (val > best) best = val; if (best > alpha) alpha = best; }
+      else { if (val < best) best = val; if (best < beta) beta = best; }
+      if (alpha >= beta) break;
+    }
+    return best;
+  }
+  function rankOthello(who, depth){
+    var bd = cloneBoard(board), moves = othelloLegal(bd, who), out = [];
+    for (var i = 0; i < moves.length; i++){
+      applyOthello(bd, moves[i], who);
+      var val = minimaxOthello(bd, depth - 1, -Infinity, Infinity, other(who), who);
+      undoOthello(bd, moves[i], who);
+      out.push({ row: moves[i].row, col: moves[i].col, flips: moves[i].flips, score: val });
+    }
+    out.sort(function(a,b){ return b.score - a.score; });
+    return out;
+  }
+
+  /* ---------- bot move choice ---------- */
+  function pickFromRanked(ranked, tol){
+    if (!ranked.length) return null;
+    if (ranked.length === 1) return ranked[0];
+    if (difficulty === "weak"){
+      var pool = ranked.slice(0, Math.min(4, ranked.length));
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+    if (difficulty === "normal"){
+      var near = ranked.filter(function(m){ return ranked[0].score - m.score <= tol; });
+      return near[Math.floor(Math.random() * near.length)];
+    }
+    var best = ranked.filter(function(m){ return m.score === ranked[0].score; });
+    return best[Math.floor(Math.random() * best.length)];
+  }
+  function chooseBotMove(){
+    if (game === "gomoku"){
+      if (difficulty === "weak" && Math.random() < 0.35){
+        var cands = gomokuCandidates(board);
+        return cands[Math.floor(Math.random() * cands.length)];
+      }
+      var ranked = rankGomoku(cloneBoard(board), BOT, difficulty === "strong");
+      return pickFromRanked(ranked, 250);
+    }
+    if (game === "connect"){
+      var depth = difficulty === "weak" ? 2 : difficulty === "normal" ? 4 : 7;
+      if (difficulty === "weak" && Math.random() < 0.30){
+        var legal = [];
+        for (var c = 0; c < COLS; c++){
+          var row = landingRow(heights, c);
+          if (row >= 0) legal.push({ row: row, col: c });
+        }
+        return legal[Math.floor(Math.random() * legal.length)];
+      }
+      return pickFromRanked(rankConnect(BOT, depth), 6);
+    }
+    // othello
+    var empties = 0;
+    for (var r = 0; r < 8; r++) for (var c2 = 0; c2 < 8; c2++) if (!board[r][c2]) empties++;
+    var oDepth = difficulty === "weak" ? 2 : difficulty === "normal" ? 4
+      : (empties <= 10 ? empties : 6);
+    if (difficulty === "weak" && Math.random() < 0.30){
+      var oLegal = othelloLegal(board, BOT);
+      return oLegal[Math.floor(Math.random() * oLegal.length)];
+    }
+    return pickFromRanked(rankOthello(BOT, oDepth), 8);
+  }
+  function hintForPlayer(){
+    if (game === "gomoku") return rankGomoku(cloneBoard(board), YOU, true)[0];
+    if (game === "connect") return rankConnect(YOU, 6)[0];
+    return rankOthello(YOU, 5)[0];
+  }
+
+  /* ---------- 5-second timer (player's turn only) ---------- */
+  function timerUI(remainMs, running){
+    var bar = $("timerBar"), num = $("timerNum"), box = $("timer");
+    var frac = Math.max(0, Math.min(1, remainMs / 5000));
+    bar.style.width = (frac * 100) + "%";
+    num.textContent = (Math.max(0, remainMs) / 1000).toFixed(1);
+    box.classList.toggle("warn", running && remainMs <= 1000 && remainMs > 0);
+    box.classList.toggle("idle", !running);
+  }
+  function stopTimer(){
+    if (timerId){ clearInterval(timerId); timerId = null; }
+    timerUI(5000, false);
+  }
+  function startTimer(){
+    stopTimer();
+    if (!timerOn || gameOver || turn !== YOU || busy) return;
+    var gen = gameGen;
+    timerDeadline = Date.now() + 5000;
+    timerUI(5000, true);
+    timerId = setInterval(function(){
+      if (gen !== gameGen){ stopTimer(); return; }
+      var remain = timerDeadline - Date.now();
+      if (remain <= 0){
+        stopTimer();
+        timerUI(0, false);
+        timeoutLose();
+        return;
+      }
+      timerUI(remain, true);
+    }, 50);
+  }
+  function timeoutLose(){
+    if (gameOver || turn !== YOU) return;
+    gameOver = true; winner = BOT; winSet = null; hintMove = null;
+    scores[game].bot++;
+    setStatus("時間切れ。5秒を過ぎた、負け。");
+    sndLose();
+    render();
+  }
+
+  /* ---------- win-rate meter: wins / (wins + losses), draws shown apart ---------- */
+  function updateRate(sc){
+    var key = game + ":" + sc.you + "," + sc.bot + "," + sc.draw;
+    if (key === lastRateKey) return;
+    var first = lastRateKey === "";
+    lastRateKey = key;
+    var decisive = sc.you + sc.bot;
+    var pct = decisive ? Math.round(sc.you / decisive * 100) : null;
+    var pctEl = $("ratePct");
+    $("rateDetail").textContent = (decisive || sc.draw)
+      ? sc.you + "勝 " + sc.bot + "敗・引分" + sc.draw
+      : "まだ対局なし";
+    $("rateTrack").setAttribute("aria-label", pct === null
+      ? "勝率 まだ決着した対局なし、引き分け" + sc.draw
+      : "あなたの勝率 " + pct + "パーセント、" + sc.you + "勝" + sc.bot +
+        "敗、引き分け" + sc.draw + "は含まない");
+    // bar widths use the exact fraction; the number is rounded
+    $("rateYou").style.width = decisive ? (sc.you / decisive * 100) + "%" : "0%";
+    $("rateBot").style.width = decisive ? (sc.bot / decisive * 100) + "%" : "0%";
+    pctEl.classList.toggle("empty", pct === null);
+    if (!first){
+      var rateEl = $("rate");
+      rateEl.classList.remove("flash");
+      void rateEl.offsetWidth;
+      rateEl.classList.add("flash");
+    }
+    if (rateAnimId){ cancelAnimationFrame(rateAnimId); rateAnimId = null; }
+    if (pct === null){ pctEl.textContent = "--%"; rateShown = null; return; }
+    if (reducedMotion || rateShown === pct){
+      pctEl.textContent = pct + "%"; rateShown = pct; return;
+    }
+    var from = rateShown === null ? 0 : rateShown, start = null;
+    var step = function(ts){
+      if (start === null) start = ts;
+      var t = Math.min(1, (ts - start) / 600);
+      var eased = 1 - Math.pow(1 - t, 3);
+      rateShown = Math.round(from + (pct - from) * eased);
+      pctEl.textContent = rateShown + "%";
+      rateAnimId = t < 1 ? requestAnimationFrame(step) : null;
+    };
+    rateAnimId = requestAnimationFrame(step);
+  }
+
+  /* ---------- rendering ---------- */
+  function setStatus(text, thinking){
+    statusTextEl.textContent = text;
+    statusEl.classList.toggle("is-thinking", !!thinking);
+  }
+  function moveLabel(m){
+    if (game === "connect") return String(m.col + 1);
+    if (game === "othello") return "abcdefgh"[m.col] + (m.row + 1);
+    return (m.col + 1) + "-" + (ROWS - m.row);
+  }
+  function legalSetForPlayer(){
+    var set = {};
+    if (game !== "othello" || gameOver || turn !== YOU || busy) return set;
+    othelloLegal(board, YOU).forEach(function(m){ set[m.row + "," + m.col] = true; });
+    return set;
+  }
+  function render(){
+    var last = history[history.length - 1];
+    var legal = legalSetForPlayer();
+    for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++){
+      var v = board[r][c], el = discEls[r][c];
+      var flipDelay = flipMap[r + "," + c];
+      el.className = "disc" +
+        (v === YOU ? " you placed" : v === BOT ? " bot placed" : "") +
+        (last && last.row === r && last.col === c && !gameOver ? " last" : "") +
+        (winSet && winSet[r + "," + c] ? " win" : "") +
+        (flipDelay !== undefined && !reducedMotion ? " flip" : "");
+      el.style.animationDelay = flipDelay !== undefined ? flipDelay + "ms" : "";
+      dotEls[r][c].className = "legal-dot" + (legal[r + "," + c] ? " show" : "");
+    }
+    var sc = scores[game];
+    $("scoreYou").textContent = sc.you;
+    $("scoreBot").textContent = sc.bot;
+    $("scoreDraw").textContent = sc.draw;
+    updateRate(sc);
+    var counts = discCounts(board);
+    $("countYou").textContent = "●" + counts.you;
+    $("countBot").textContent = "●" + counts.bot;
+    $("sideYou").classList.toggle("active", !gameOver && turn === YOU);
+    $("sideBot").classList.toggle("active", !gameOver && turn === BOT);
+    $("sideYou").classList.toggle("is-first", firstWho === YOU);
+    $("sideBot").classList.toggle("is-first", firstWho === BOT);
+    var canPlay = !gameOver && !busy && turn === YOU;
+    colBtns.forEach(function(b, col){ b.disabled = !canPlay || heights[col] >= ROWS; });
+    for (var r2 = 0; r2 < ROWS; r2++) for (var c2 = 0; c2 < COLS; c2++){
+      var dis = !canPlay || board[r2][c2] !== 0;
+      if (game === "othello" && canPlay && !legal[r2 + "," + c2]) dis = true;
+      cellBtns[r2][c2].disabled = dis;
+    }
+    var hasPlayerMove = history.some(function(m){ return m.who === YOU; });
+    $("undoBtn").disabled = busy || !hasPlayerMove;
+    $("hintBtn").disabled = !canPlay;
+    $("moves").innerHTML = history.length
+      ? "手順 <b>" + history.map(moveLabel).join(" ") + "</b>"
+      : "手順 —";
+    refreshPreview();
+  }
+  function refreshPreview(){
+    var connect = game === "connect";
+    var col = hoverCol !== null ? hoverCol : selectedCol;
+    var show = connect && !gameOver && !busy && turn === YOU && heights[col] < ROWS;
+    ghostEl.className = "ghost you" + (show ? " show" : "");
+    ghostEl.style.left = ((col + 0.5) / COLS * 100) + "%";
+    colHlEl.classList.toggle("show", show);
+    colHlEl.style.left = (col / COLS * 100) + "%";
+    var hintShow = hintMove !== null && !gameOver && turn === YOU;
+    hintArrowEl.classList.toggle("show", hintShow && connect);
+    if (hintShow) hintArrowEl.style.left = ((hintMove.col + 0.5) / COLS * 100) + "%";
+    colNumEls.forEach(function(el, i){
+      el.classList.toggle("hinted", hintShow && i === hintMove.col);
+    });
+    for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++){
+      var b = cellBtns[r][c];
+      b.classList.toggle("selected", !connect && r === selectedRow && c === selectedCol &&
+        !gameOver && turn === YOU);
+      b.classList.toggle("hinted", hintShow && !connect && r === hintMove.row && c === hintMove.col);
+    }
+  }
+
+  /* ---------- game flow ---------- */
+  function snapshot(){ return { board: cloneBoard(board), heights: heights.slice() }; }
+
+  function finishMove(move, who){
+    // board already updated by caller
+    if (game === "othello"){
+      var counts = discCounts(board);
+      var youMoves = othelloLegal(board, YOU).length;
+      var botMoves = othelloLegal(board, BOT).length;
+      if (!youMoves && !botMoves){
+        gameOver = true; stopTimer();
+        if (counts.you > counts.bot){
+          winner = YOU; scores[game].you++;
+          setStatus("勝ち。" + counts.you + " 対 " + counts.bot + "。"); sndWin();
+        } else if (counts.bot > counts.you){
+          winner = BOT; scores[game].bot++;
+          setStatus("負け。" + counts.you + " 対 " + counts.bot + "。"); sndLose();
+        } else {
+          winner = 0; scores[game].draw++;
+          setStatus("引き分け。" + counts.you + " 対 " + counts.bot + "。");
+        }
+        busy = false; render(); return;
+      }
+      var next = other(who);
+      var nextMoves = next === YOU ? youMoves : botMoves;
+      if (!nextMoves){
+        // pass: same player moves again
+        turn = who;
+        setStatus(next === YOU
+          ? "あなたは置ける場所なし、パス。BOTが続ける。"
+          : "BOTは置ける場所なし、パス。あなたの番。", who === BOT);
+        busy = true; render();
+        var gen = gameGen;
+        setTimeout(function(){
+          if (gen !== gameGen || gameOver) return;
+          busy = false;
+          if (turn === BOT){ render(); scheduleBot(); }
+          else { setStatus("あなたの番"); render(); startTimer(); }
+        }, 1100);
+        return;
+      }
+      turn = next;
+    } else {
+      var line = winLine(board, move.row, move.col, who, WIN);
+      if (line){
+        gameOver = true; winner = who; winSet = {}; stopTimer();
+        line.forEach(function(p){ winSet[p[0] + "," + p[1]] = true; });
+        var word = WIN === 5 ? "五つ" : "四つ";
+        if (who === YOU){ scores[game].you++; setStatus("勝ち。" + word + "並んだ。"); sndWin(); }
+        else { scores[game].bot++; setStatus("負け。BOTの" + (WIN === 5 ? "五連" : "四連") + "。"); sndLose(); }
+        busy = false; render(); return;
+      }
+      if (boardFull()){
+        gameOver = true; winner = 0; scores[game].draw++; stopTimer();
+        setStatus("引き分け。盤面が埋まった。");
+        busy = false; render(); return;
+      }
+      turn = other(who);
+    }
+    busy = false;
+    setStatus(turn === YOU ? "あなたの番" : "BOTの番", turn === BOT);
+    render();
+    if (turn === BOT) scheduleBot();
+    else startTimer();
+  }
+
+  function place(move, who){
+    var row = move.row, col = move.col;
+    if (board[row][col]) return;
+    stopTimer();
+    busy = true; hintMove = null; flipMap = {};
+    render();
+    var gen = gameGen;
+    var snap = snapshot();
+    var commit = function(){
+      if (gen !== gameGen) return;
+      var flips = [];
+      if (game === "othello"){
+        flips = othelloFlips(board, row, col, who) || [];
+        board[row][col] = who;
+        flips.forEach(function(p, i){
+          board[p[0]][p[1]] = who;
+          flipMap[p[0] + "," + p[1]] = i * 60;
+        });
+        sndPlace(who);
+        if (flips.length) sndFlip(flips.length);
+      } else {
+        board[row][col] = who;
+        if (game === "connect") heights[col]++;
+        if (game === "connect") sndDrop(who); else sndPlace(who);
+      }
+      history.push({ row: row, col: col, who: who, snap: snap });
+      render();
+      var wait = game === "othello" && flips.length && !reducedMotion
+        ? 320 + flips.length * 60 : 0;
+      setTimeout(function(){
+        if (gen !== gameGen) return;
+        flipMap = {};
+        finishMove(move, who);
+      }, wait);
+    };
+    if (reducedMotion){ commit(); return; }
+    var bw = boardEl.clientWidth, bh = boardEl.clientHeight;
+    var cellW = bw / COLS, cellH = bh / ROWS, size = cellW * 0.82 * 0.94;
+    var el = document.createElement("div");
+    el.className = "falling " + (who === YOU ? "you" : "bot");
+    el.style.width = size + "px"; el.style.height = size + "px";
+    el.style.left = (col * cellW + (cellW - size) / 2) + "px";
+    boardEl.appendChild(el);
+    var anim;
+    if (game === "connect"){
+      var startTop = -cellH + (cellH - size) / 2;
+      var endTop = row * cellH + (cellH - size) / 2;
+      el.style.top = startTop + "px";
+      var dist = endTop - startTop;
+      anim = el.animate([
+        { transform: "translateY(0px)", offset: 0 },
+        { transform: "translateY(" + dist + "px)", offset: 0.82 },
+        { transform: "translateY(" + (dist - 7) + "px)", offset: 0.91 },
+        { transform: "translateY(" + dist + "px)", offset: 1 }
+      ], { duration: 170 + row * 55, easing: "cubic-bezier(.45,.02,.85,.55)" });
+    } else {
+      el.style.top = (row * cellH + (cellH - size) / 2) + "px";
+      anim = el.animate([
+        { transform: "scale(.3)", opacity: .35, offset: 0 },
+        { transform: "scale(1.14)", opacity: 1, offset: .68 },
+        { transform: "scale(1)", opacity: 1, offset: 1 }
+      ], { duration: 240, easing: "cubic-bezier(.2,.8,.3,1)" });
+    }
+    anim.onfinish = function(){ el.remove(); commit(); };
+  }
+
+  function playerPlace(row, col){
+    if (gameOver || busy || turn !== YOU || game === "connect") return;
+    if (board[row][col]){ setStatus("そのマスはもう埋まってる。"); return; }
+    if (game === "othello" && !othelloFlips(board, row, col, YOU)){
+      setStatus("そこは挟めないから置けない。");
+      return;
+    }
+    selectedRow = row; selectedCol = col;
+    place({ row: row, col: col }, YOU);
+  }
+  function playerDrop(col){
+    if (gameOver || busy || turn !== YOU || game !== "connect") return;
+    var row = landingRow(heights, col);
+    if (row < 0){ setStatus("その列はもういっぱい。"); return; }
+    selectedCol = col;
+    place({ row: row, col: col }, YOU);
+  }
+
+  function scheduleBot(){
+    if (gameOver || turn !== BOT) return;
+    stopTimer();
+    setStatus("BOTの番", true);
+    render();
+    var gen = gameGen;
+    setTimeout(function(){
+      if (gen !== gameGen || gameOver || turn !== BOT || busy) return;
+      var move = chooseBotMove();
+      if (move) place(move, BOT);
+    }, 420 + Math.random() * 380);
+  }
+
+  function beginPlay(who){
+    firstWho = who;
+    turn = who;
+    if (game === "othello"){
+      // standard opening: first player's discs on the / diagonal
+      board[3][3] = other(who); board[3][4] = who;
+      board[4][3] = who;        board[4][4] = other(who);
+    }
+    setStatus(turn === YOU ? "あなたの番" : "BOTの番", turn === BOT);
+    render();
+    if (turn === BOT) scheduleBot();
+    else startTimer();
+  }
+
+  function spinRoulette(gen){
+    var resultWho = Math.random() < 0.5 ? YOU : BOT;
+    var overlay = $("roulette"), wheel = $("wheel"), resultEl = $("rouletteResult");
+    resultEl.innerHTML = "";
+    overlay.classList.add("show");
+    overlay.setAttribute("aria-hidden", "false");
+    setStatus("先攻ルーレット…");
+    render();
+    var targetMod = (resultWho === YOU ? 270 : 90) + (Math.random() * 110 - 55);
+    var base = wheelRotation - (wheelRotation % 360);
+    var target = base + 360 * 5 + targetMod;
+    if (target <= wheelRotation + 360 * 4) target += 360;
+    wheelRotation = target;
+    var dur = reducedMotion ? 0 : 2700;
+    wheel.style.transition = dur ? "transform " + dur + "ms cubic-bezier(.12,.72,.06,1)" : "none";
+    void wheel.offsetWidth;
+    wheel.style.transform = "rotate(" + target + "deg)";
+    if (dur && soundOn && audioCtx){
+      var ticks = 26;
+      for (var i = 0; i < ticks; i++){
+        (function(i){
+          var t = dur * (1 - Math.pow(1 - i / ticks, 2.2));
+          setTimeout(function(){ if (gen === gameGen) beep(1250, 0.03, "square", 0.025); }, t);
+        })(i);
+      }
+    }
+    setTimeout(function(){
+      if (gen !== gameGen) return;
+      resultEl.innerHTML = '<span class="dot ' + (resultWho === YOU ? "you" : "bot") + '"></span>' +
+        (resultWho === YOU ? "あなたが先攻" : "BOTが先攻");
+      setStatus(resultWho === YOU ? "あなたが先攻" : "BOTが先攻");
+      beep(resultWho === YOU ? 784 : 523, 0.2, "triangle", 0.09);
+      beep(resultWho === YOU ? 1047 : 659, 0.26, "triangle", 0.09, 0.13);
+      setTimeout(function(){
+        if (gen !== gameGen) return;
+        overlay.classList.remove("show");
+        overlay.setAttribute("aria-hidden", "true");
+        beginPlay(resultWho);
+      }, reducedMotion ? 500 : 1050);
+    }, dur + 60);
+  }
+
+  function applyGameUI(){
+    var g = GAMES[game];
+    ROWS = g.rows; COLS = g.cols; WIN = g.win;
+    document.body.className = "game-" + game + (timerOn ? " timer-on" : "");
+    $("title").textContent = g.title;
+    document.title = g.title;
+    $("spec").textContent = g.spec;
+    $("wheelHub").textContent = g.hub;
+    var timerNote = timerOn ? "<br /><b>制限時間5秒</b>：あなたの手番だけ計測、時間切れで負け。" : "";
+    if (game === "gomoku"){
+      $("help").innerHTML =
+        "先攻は<b>ルーレット</b>で五分五分。<b>ZERO GRAVITY</b>は重力なし、9×9の空きマスを直接タップして置く。縦・横・斜め、どれかで<b>5つ並べたら勝ち</b>。<br />" +
+        "キーボードは <b>← ↑ ↓ →</b> でマス選び、<b>Enter</b> で置く。手順は <b>列-段</b>（段は下から数える）。" + timerNote;
+    } else if (game === "connect"){
+      $("help").innerHTML =
+        "先攻は<b>ルーレット</b>で五分五分。<b>GRAVITY</b>は列をタップ（クリック）で落として積み上げる。縦・横・斜め、どれかで<b>4つ並べたら勝ち</b>。<br />" +
+        "キーボードは <b>← →</b> で列選び、<b>Enter</b> で落とす。<b>1〜7</b> キーで直接その列へ。" + timerNote;
+    } else {
+      $("help").innerHTML =
+        "先攻は<b>ルーレット</b>で五分五分。先手がオセロの黒の役（色は<b>黄色＝あなた／ピンク＝BOT</b>のまま、先手バッジで表示）。" +
+        "相手の駒を挟めるマス（<b>水色の点</b>）にだけ置けて、挟んだ駒は全部ひっくり返る。置ける場所がなければ<b>パス</b>、両者置けなくなったら駒の多い方が勝ち。<br />" +
+        "キーボードは <b>← ↑ ↓ →</b> でマス選び、<b>Enter</b> で置く。" + timerNote;
+    }
+  }
+
+  function newGame(){
+    gameGen++;
+    stopTimer();
+    applyGameUI();
+    buildBoardDOM();
+    board = emptyBoard();
+    heights = [];
+    for (var c = 0; c < COLS; c++) heights.push(0);
+    history = [];
+    turn = null; firstWho = null;
+    gameOver = false; winner = null; winSet = null; busy = false; flipMap = {};
+    hintMove = null; hoverCol = null;
+    selectedRow = Math.floor(ROWS / 2); selectedCol = Math.floor(COLS / 2);
+    if (firstMode === "roulette"){
+      spinRoulette(gameGen);
+    } else {
+      $("roulette").classList.remove("show");
+      beginPlay(firstMode === "bot" ? BOT : YOU);
+    }
+  }
+
+  function undo(){
+    if (busy) return;
+    var idx = -1;
+    for (var i = history.length - 1; i >= 0; i--){
+      if (history[i].who === YOU){ idx = i; break; }
+    }
+    if (idx < 0) return;
+    stopTimer();
+    if (gameOver && winner === YOU) scores[game].you = Math.max(0, scores[game].you - 1);
+    if (gameOver && winner === BOT) scores[game].bot = Math.max(0, scores[game].bot - 1);
+    if (gameOver && winner === 0) scores[game].draw = Math.max(0, scores[game].draw - 1);
+    var snap = history[idx].snap;
+    board = cloneBoard(snap.board);
+    heights = snap.heights.slice();
+    history = history.slice(0, idx);
+    gameOver = false; winner = null; winSet = null; hintMove = null; flipMap = {};
+    turn = YOU;
+    setStatus("あなたの番");
+    render();
+    startTimer();
+  }
+
+  /* ---------- controls ---------- */
+  function segSelect(segEl, btn){
+    segEl.querySelectorAll("button").forEach(function(x){
+      x.setAttribute("aria-pressed", x === btn ? "true" : "false");
+    });
+  }
+  $("gameSeg").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-game]"); if (!b) return;
+    var next = b.getAttribute("data-game");
+    if (next === game) return;
+    game = next;
+    segSelect(this, b);
+    newGame();
+  });
+  $("timerSeg").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-timer]"); if (!b) return;
+    var next = b.getAttribute("data-timer") === "on";
+    if (next === timerOn) return;
+    timerOn = next;
+    segSelect(this, b);
+    newGame(); // toggling the timer resets the board and re-spins the roulette
+  });
+  $("diffSeg").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-diff]"); if (!b) return;
+    difficulty = b.getAttribute("data-diff");
+    segSelect(this, b);
+  });
+  $("firstSeg").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-first]"); if (!b) return;
+    firstMode = b.getAttribute("data-first");
+    segSelect(this, b);
+    newGame();
+  });
+  $("restartBtn").addEventListener("click", newGame);
+  $("undoBtn").addEventListener("click", undo);
+  $("hintBtn").addEventListener("click", function(){
+    if (gameOver || busy || turn !== YOU) return;
+    var best = hintForPlayer();
+    if (!best) return;
+    hintMove = best;
+    selectedRow = best.row; selectedCol = best.col;
+    setStatus("ヒント：" + (game === "connect"
+      ? (best.col + 1) + "列目"
+      : cellLabel(best.row, best.col)) + "がよさそう。");
+    beep(880, 0.12, "sine", 0.06);
+    render();
+  });
+  $("soundBtn").addEventListener("click", function(){
+    soundOn = !soundOn;
+    this.textContent = soundOn ? "音 ON" : "音 OFF";
+    this.setAttribute("aria-pressed", soundOn ? "true" : "false");
+    if (soundOn) beep(660, 0.1, "sine", 0.06);
+  });
+
+  document.addEventListener("keydown", function(e){
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var connect = game === "connect";
+    var onBoardBtn = document.activeElement &&
+      (colBtns.indexOf(document.activeElement) >= 0 ||
+       cellBtns.some(function(row){ return row.indexOf(document.activeElement) >= 0; }));
+    function refocus(){
+      if (!onBoardBtn) return;
+      var b = connect ? colBtns[selectedCol] : cellBtns[selectedRow][selectedCol];
+      if (b && !b.disabled) b.focus({ preventScroll: true });
+    }
+    if (connect && e.key >= "1" && e.key <= "7"){
+      selectedCol = Number(e.key) - 1; hoverCol = null;
+      playerDrop(selectedCol);
+    } else if (e.key === "ArrowLeft"){
+      selectedCol = Math.max(0, selectedCol - 1); hoverCol = null; refreshPreview(); refocus(); e.preventDefault();
+    } else if (e.key === "ArrowRight"){
+      selectedCol = Math.min(COLS - 1, selectedCol + 1); hoverCol = null; refreshPreview(); refocus(); e.preventDefault();
+    } else if (!connect && e.key === "ArrowUp"){
+      selectedRow = Math.max(0, selectedRow - 1); refreshPreview(); refocus(); e.preventDefault();
+    } else if (!connect && e.key === "ArrowDown"){
+      selectedRow = Math.min(ROWS - 1, selectedRow + 1); refreshPreview(); refocus(); e.preventDefault();
+    } else if (e.key === "Enter" || e.key === " "){
+      if (document.activeElement && document.activeElement.tagName === "BUTTON") return;
+      if (connect) playerDrop(selectedCol);
+      else playerPlace(selectedRow, selectedCol);
+      e.preventDefault();
+    }
+  });
+
+  newGame();
+})();
+</script>
+</body>
+</html>

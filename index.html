@@ -286,52 +286,43 @@
   @keyframes hintpulse{from{transform:translate(-50%,-50%) scale(.94);opacity:.75}
     to{transform:translate(-50%,-50%) scale(1.03);opacity:1}}
 
-  /* compass roulette */
+  /* first-move draw: digital lamp alternation, no circular rotation */
   .roulette{position:absolute;inset:0;z-index:8;border-radius:10px;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;
-    background:rgba(2,6,12,.88);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+    background:rgba(2,6,12,.9);
     opacity:0;visibility:hidden;transition:opacity .12s steps(3,end),visibility .12s;
     padding:16px;text-align:center;pointer-events:none}
   .roulette.show{opacity:1;visibility:visible}
   .roulette .cap{font-family:var(--mono);color:var(--cyan-soft);letter-spacing:.24em;
     font-size:14px;text-transform:uppercase}
   .roulette .cap b{font-family:"DotGothic16",monospace;font-weight:400;letter-spacing:.14em}
-  .wheel-wrap{position:relative;width:min(68vw,300px);aspect-ratio:1}
-  .wheel-wrap::before{content:"";position:absolute;inset:-16px;border-radius:50%;
-    border:3px dashed rgba(165,243,255,.8)}
-  .wheel-wrap::after{content:"";position:absolute;inset:-22px;border-radius:50%;
-    border:1px solid rgba(56,225,255,.45)}
-  .cardinal{position:absolute;z-index:2;font-family:var(--mono);font-size:14px;color:var(--cyan-soft);
-    transform:translate(-50%,-50%)}
-  .cardinal.n{left:50%;top:-30px;color:var(--bot);}
-  .cardinal.e{left:calc(100% + 30px);top:50%}
-  .cardinal.s{left:50%;top:calc(100% + 30px)}
-  .cardinal.w{left:-30px;top:50%}
-  .pointer{position:absolute;left:50%;top:-13px;transform:translateX(-50%);z-index:3;width:0;height:0;
-    border-left:13px solid transparent;border-right:13px solid transparent;
-    border-top:26px solid var(--amber)}
-  .wheel{position:absolute;inset:0;border-radius:50%;overflow:hidden;
-    background:var(--bot);
-    border:5px solid #2b3540;outline:2px solid var(--cyan);
-    box-shadow:inset 0 0 0 3px rgba(0,0,0,.16), 0 6px 0 rgba(0,0,0,.55);
-    will-change:transform}
-  .wheel-half{position:absolute;top:0;bottom:0;width:50%}
-  .wheel-half.bot-half{left:0;background:var(--bot)}
-  .wheel-half.you-half{right:0;background:var(--you)}
-  .wheel::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;
-    background:rgba(255,255,255,.92)}
-  .wheel::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;
-    background:rgba(255,255,255,.35)}
-  .wheel-label{position:absolute;top:50%;transform:translate(-50%,-50%);font-weight:400;
-    font-size:clamp(19px,5.5vw,25px);letter-spacing:.06em;white-space:nowrap}
-  .wheel-label.you{left:75%;color:#241a00;}
-  .wheel-label.bot{left:25%;color:#fff;}
-  .wheel-hub{position:absolute;left:50%;top:50%;width:21%;aspect-ratio:1;border-radius:50%;
-    transform:translate(-50%,-50%);background:#0a1a29;
-    border:3px solid var(--cyan);
-    box-shadow:inset 0 2px 0 rgba(255,255,255,.25);
-    display:flex;align-items:center;justify-content:center;
-    font-family:"DotGothic16",monospace;font-size:clamp(18px,5vw,24px);color:var(--cyan-soft)}
+  .draw-wrap{display:flex;align-items:stretch;gap:10px;width:min(92%,460px)}
+  .draw-side{flex:1;border:2px solid #333f4c;border-radius:6px;background:#10161e;
+    padding:18px 6px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08), inset 0 -4px 0 rgba(0,0,0,.5);
+    opacity:.45}
+  .draw-disc{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 -4px 0 rgba(0,0,0,.22)}
+  .draw-disc.you{background:var(--you)}
+  .draw-disc.bot{background:var(--bot)}
+  .draw-name{font-size:clamp(22px,6vw,30px);letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+  .draw-sub{font-family:var(--mono);font-size:10px;letter-spacing:.24em;color:#5f7c8c}
+  .draw-side.active{opacity:1;transform:translateY(-3px)}
+  .draw-you.active{background:var(--you);border-color:var(--you);
+    box-shadow:inset 0 1px 0 #fff, inset 0 -4px 0 rgba(0,0,0,.25), 0 4px 0 rgba(0,0,0,.55)}
+  .draw-you.active .draw-name,.draw-you.active .draw-sub{color:#241a00}
+  .draw-you.active .draw-disc{box-shadow:inset 0 -4px 0 rgba(0,0,0,.22), 0 0 0 2px rgba(36,26,0,.55)}
+  .draw-bot.active .draw-disc{box-shadow:inset 0 -4px 0 rgba(0,0,0,.22), 0 0 0 2px rgba(255,255,255,.75)}
+  .draw-bot.active{background:var(--bot);border-color:var(--bot);
+    box-shadow:inset 0 1px 0 #fff, inset 0 -4px 0 rgba(0,0,0,.25), 0 4px 0 rgba(0,0,0,.55)}
+  .draw-bot.active .draw-name,.draw-bot.active .draw-sub{color:#fff}
+  .draw-mid{align-self:center;width:52px;height:52px;flex:none;border:2px solid var(--cyan);
+    border-radius:6px;background:#0a1a29;display:flex;align-items:center;justify-content:center;
+    font-size:26px;color:var(--cyan-soft);box-shadow:inset 0 2px 0 rgba(255,255,255,.2)}
+  .draw-track{position:relative;width:min(92%,460px);height:14px;border:1px solid var(--line);
+    border-radius:3px;background:#020a12;overflow:hidden;box-shadow:inset 0 2px 0 rgba(0,0,0,.8)}
+  .draw-track::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="4"><rect width="2" height="4" fill="%2302080e" fill-opacity="0.85"/></svg>')}
+  .draw-bar{height:100%;width:0;background:var(--amber)}
   .roulette .result{min-height:40px;font-size:clamp(23px,6.5vw,31px);font-weight:400;color:#fff;
     letter-spacing:.04em}
   .roulette .result .dot{display:inline-block;width:.72em;height:.72em;border-radius:50%;
@@ -367,6 +358,15 @@
   #timerSeg button[data-timer="on"][aria-pressed="true"]{background:var(--bot);
     color:#fff;border-color:var(--bot);box-shadow:inset 0 1px 0 #fff, 0 2px 0 #05080c}
   #timerSeg button[data-timer="on"][aria-pressed="true"]::before{background:#fff}
+  #modeSeg button[data-mode="2p"][aria-pressed="true"]{background:var(--bot);
+    color:#fff;border-color:var(--bot);box-shadow:inset 0 1px 0 #fff, 0 2px 0 #05080c}
+  #modeSeg button[data-mode="2p"][aria-pressed="true"]::before{background:#fff}
+  body.mode-2p #diffRow{display:none}
+  .ghost.bot{background:var(--bot)}
+  body.turn-pink .cell-btns button:not(:disabled):hover::after,
+  body.turn-pink .cell-btns button.selected:not(:disabled)::after{background:var(--bot)}
+  body.turn-pink .hint-arrow{border-top-color:var(--bot)}
+  body.turn-pink .col-nums span.hinted{color:var(--bot)}
   .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
   .actions button{border:1px solid #3a4654;background:#1a232e;
     color:var(--ink);font-weight:400;font-size:15px;border-radius:6px;padding:10px 4px;min-height:50px;
@@ -430,8 +430,8 @@
   </div>
 
   <div class="annunciator" aria-hidden="true">
-    <div class="lamp lamp-you"><span class="en">YOUR TURN</span><span class="jp">あなた</span></div>
-    <div class="lamp lamp-bot"><span class="en">BOT TURN</span><span class="jp">BOT</span></div>
+    <div class="lamp lamp-you"><span class="en" id="lampYouEn">YOUR TURN</span><span class="jp" id="lampYouJp">あなた</span></div>
+    <div class="lamp lamp-bot"><span class="en" id="lampBotEn">BOT TURN</span><span class="jp" id="lampBotJp">BOT</span></div>
     <div class="lamp lamp-timer"><span class="en">TIMER ARM</span><span class="jp">制限時間</span></div>
     <div class="lamp lamp-warn"><span class="en">WARNING</span><span class="jp">警告</span></div>
   </div>
@@ -439,7 +439,7 @@
   <div class="score" aria-label="勝敗">
     <div class="side" id="sideYou">
       <span class="mini-disc you" aria-hidden="true"></span>
-      <span class="name">あなた</span>
+      <span class="name" id="nameYou">あなた</span>
       <span class="first-badge">先手</span>
       <span class="count" id="countYou" aria-label="あなたの駒数"></span>
       <span class="num" id="scoreYou">0</span>
@@ -449,12 +449,12 @@
       <span class="num" id="scoreBot">0</span>
       <span class="count" id="countBot" aria-label="BOTの駒数"></span>
       <span class="first-badge">先手</span>
-      <span class="name">BOT</span>
+      <span class="name" id="nameBot">BOT</span>
       <span class="mini-disc bot" aria-hidden="true"></span>
     </div>
     <div class="rate" id="rate">
       <div class="rate-head">
-        <span class="rate-label">戦績勝率<small>RECORD</small></span>
+        <span class="rate-label" id="rateLabel">戦績勝率<small>RECORD</small></span>
         <span class="rate-pct empty" id="ratePct">--%</span>
         <span class="rate-detail" id="rateDetail">まだ対局なし</span>
       </div>
@@ -467,7 +467,7 @@
         <span style="left:0">0</span><span style="left:25%">25</span><span style="left:50%">50</span><span style="left:75%">75</span><span style="left:100%">100</span>
       </div>
       <div class="rate-ends" aria-hidden="true">
-        <span class="you">あなた</span><span class="mid">CENTER 50%</span><span class="bot">BOT</span>
+        <span class="you" id="rateEndYou">あなた</span><span class="mid">CENTER 50%</span><span class="bot" id="rateEndBot">BOT</span>
       </div>
     </div>
   </div>
@@ -492,7 +492,7 @@
       <div class="pos-needle" id="posNeedle" aria-hidden="true"></div>
     </div>
     <div class="pos-ends" aria-hidden="true">
-      <span class="you">あなたが勝つ確率（推定）</span><span class="mid">50</span><span class="bot">BOT</span>
+      <span class="you" id="posEndYou">あなたが勝つ確率（推定）</span><span class="mid">50</span><span class="bot" id="posEndBot">BOT</span>
     </div>
   </section>
 
@@ -519,26 +519,33 @@
     </div>
     <div class="col-nums" id="colNums" aria-hidden="true"></div>
     <div class="roulette" id="roulette" aria-hidden="true">
-      <div class="cap">HDG SELECT // <b>先攻ルーレット</b></div>
-      <div class="wheel-wrap">
-        <span class="cardinal n" aria-hidden="true">N</span>
-        <span class="cardinal e" aria-hidden="true">E</span>
-        <span class="cardinal s" aria-hidden="true">S</span>
-        <span class="cardinal w" aria-hidden="true">W</span>
-        <div class="pointer"></div>
-        <div class="wheel" id="wheel">
-          <span class="wheel-half bot-half" aria-hidden="true"></span>
-          <span class="wheel-half you-half" aria-hidden="true"></span>
-          <span class="wheel-label you">あなた</span>
-          <span class="wheel-label bot">BOT</span>
-          <span class="wheel-hub" id="wheelHub">五</span>
+      <div class="cap">FIRST SELECT // <b>先攻抽選</b></div>
+      <div class="draw-wrap">
+        <div class="draw-side draw-you" id="drawYou">
+          <span class="draw-disc you" aria-hidden="true"></span>
+          <span class="draw-name" id="drawNameYou">あなた</span>
+          <span class="draw-sub">YELLOW</span>
+        </div>
+        <div class="draw-mid" id="drawHub">五</div>
+        <div class="draw-side draw-bot" id="drawBot">
+          <span class="draw-disc bot" aria-hidden="true"></span>
+          <span class="draw-name" id="drawNameBot">BOT</span>
+          <span class="draw-sub">PINK</span>
         </div>
       </div>
+      <div class="draw-track" aria-hidden="true"><div class="draw-bar" id="drawBar"></div></div>
       <div class="result" id="rouletteResult"></div>
     </div>
   </div>
 
   <section class="controls" aria-label="設定と操作">
+    <div class="ctl-row">
+      <span class="ctl-label" id="modeLabel">モード<small>PLAY MODE</small></span>
+      <div class="seg" role="group" aria-labelledby="modeLabel" id="modeSeg">
+        <button type="button" data-mode="bot" aria-pressed="true">BOT対決</button>
+        <button type="button" data-mode="2p" aria-pressed="false">2PLAYER</button>
+      </div>
+    </div>
     <div class="ctl-row">
       <span class="ctl-label" id="gameLabel">ゲーム<small>GAME MODE</small></span>
       <div class="seg" role="group" aria-labelledby="gameLabel" id="gameSeg">
@@ -554,7 +561,7 @@
         <button type="button" data-timer="on" aria-pressed="false">5秒</button>
       </div>
     </div>
-    <div class="ctl-row">
+    <div class="ctl-row" id="diffRow">
       <span class="ctl-label" id="diffLabel">BOTの強さ<small>BOT LEVEL</small></span>
       <div class="seg" role="group" aria-labelledby="diffLabel" id="diffSeg">
         <button type="button" data-diff="weak" aria-pressed="false">よわい</button>
@@ -565,9 +572,9 @@
     <div class="ctl-row">
       <span class="ctl-label" id="firstLabel">先手<small>FIRST MOVE</small></span>
       <div class="seg" role="group" aria-labelledby="firstLabel" id="firstSeg">
-        <button type="button" data-first="roulette" aria-pressed="true">ルーレット</button>
-        <button type="button" data-first="you" aria-pressed="false">あなた</button>
-        <button type="button" data-first="bot" aria-pressed="false">BOT</button>
+        <button type="button" data-first="roulette" aria-pressed="true">抽選</button>
+        <button type="button" data-first="you" aria-pressed="false" id="firstYouBtn">あなた</button>
+        <button type="button" data-first="bot" aria-pressed="false" id="firstBotBtn">BOT</button>
       </div>
     </div>
     <div class="actions">
@@ -595,11 +602,20 @@
   var board, heights, history, turn, gameOver, busy, winner, winSet, firstWho;
   var flipMap = {}; // "r,c" -> delay ms, for othello flip animation
   var difficulty = "normal", firstMode = "roulette";
+  var playMode = "bot"; // "bot" = vs BOT, "2p" = pass-and-play on one phone (YOU=1P yellow, BOT=2P pink)
+  function is2P(){ return playMode === "2p"; }
+  function nameOf(who){ return is2P() ? (who === YOU ? "1P" : "2P") : (who === YOU ? "あなた" : "BOT"); }
+  function turnStatus(who){
+    return is2P() ? nameOf(who) + "の番 — スマホを渡して" : nameOf(who) + "の番";
+  }
+  function humanTurn(){ return !!turn && (is2P() || turn === YOU); }
+  function curScores(){ return scores[playMode][game]; }
   var timerOn = false, timerId = null, timerDeadline = 0;
-  var wheelRotation = 0;
   var selectedRow = 4, selectedCol = 4, hoverCol = null, hintMove = null;
+  // records kept apart per play mode so BOT games never mix with 2PLAYER games
   var scores = {
-    gomoku:{you:0,bot:0,draw:0}, connect:{you:0,bot:0,draw:0}, othello:{you:0,bot:0,draw:0}
+    bot:  { gomoku:{you:0,bot:0,draw:0}, connect:{you:0,bot:0,draw:0}, othello:{you:0,bot:0,draw:0} },
+    "2p": { gomoku:{you:0,bot:0,draw:0}, connect:{you:0,bot:0,draw:0}, othello:{you:0,bot:0,draw:0} }
   };
   var soundOn = true, audioCtx = null, gameGen = 0;
   var rateShown = null, rateAnimId = null, lastRateKey = "";
@@ -1041,12 +1057,12 @@
     return pickFromRanked(rankOthello(BOT, oDepth), 8);
   }
   function hintForPlayer(){
-    if (game === "gomoku") return rankGomoku(cloneBoard(board), YOU, true)[0];
-    if (game === "connect") return rankConnect(YOU, 6)[0];
-    return rankOthello(YOU, 5)[0];
+    if (game === "gomoku") return rankGomoku(cloneBoard(board), turn, true)[0];
+    if (game === "connect") return rankConnect(turn, 6)[0];
+    return rankOthello(turn, 5)[0];
   }
 
-  /* ---------- 5-second timer (player's turn only) ---------- */
+  /* ---------- 5-second timer (vs BOT: your turn only / 2PLAYER: both turns) ---------- */
   function timerUI(remainMs, running){
     var bar = $("timerBar"), num = $("timerNum"), box = $("timer");
     var frac = Math.max(0, Math.min(1, remainMs / 5000));
@@ -1061,7 +1077,7 @@
   }
   function startTimer(){
     stopTimer();
-    if (!timerOn || gameOver || turn !== YOU || busy) return;
+    if (!timerOn || gameOver || !humanTurn() || busy) return;
     var gen = gameGen;
     timerDeadline = Date.now() + 5000;
     timerUI(5000, true);
@@ -1078,11 +1094,17 @@
     }, 50);
   }
   function timeoutLose(){
-    if (gameOver || turn !== YOU) return;
-    gameOver = true; winner = BOT; winSet = null; hintMove = null;
-    scores[game].bot++;
-    setStatus("時間切れ。5秒を過ぎた、負け。");
-    sndLose();
+    if (gameOver || !humanTurn()) return;
+    var loser = turn;
+    gameOver = true; winner = other(loser); winSet = null; hintMove = null;
+    if (winner === YOU) curScores().you++; else curScores().bot++;
+    if (is2P()){
+      setStatus("時間切れ。" + nameOf(loser) + "の負け、" + nameOf(winner) + "の勝ち。");
+      sndWin();
+    } else {
+      setStatus("時間切れ。5秒を過ぎた、負け。");
+      sndLose();
+    }
     render();
   }
 
@@ -1100,7 +1122,7 @@
 
   /* ---------- win-rate meter: wins / (wins + losses), draws shown apart ---------- */
   function updateRate(sc){
-    var key = game + ":" + sc.you + "," + sc.bot + "," + sc.draw;
+    var key = playMode + ":" + game + ":" + sc.you + "," + sc.bot + "," + sc.draw;
     if (key === lastRateKey) return;
     var first = lastRateKey === "";
     lastRateKey = key;
@@ -1108,12 +1130,14 @@
     var pct = decisive ? Math.round(sc.you / decisive * 100) : null;
     var pctEl = $("ratePct");
     $("rateDetail").textContent = (decisive || sc.draw)
-      ? sc.you + "勝 " + sc.bot + "敗・引分" + sc.draw
+      ? (is2P()
+          ? "1P " + sc.you + "勝・2P " + sc.bot + "勝・引分" + sc.draw
+          : sc.you + "勝 " + sc.bot + "敗・引分" + sc.draw)
       : "まだ対局なし";
     $("rateTrack").setAttribute("aria-label", pct === null
       ? "戦績勝率 まだ決着した対局なし、引き分け" + sc.draw
-      : "あなたの戦績勝率 " + pct + "パーセント、" + sc.you + "勝" + sc.bot +
-        "敗、引き分け" + sc.draw + "は含まない");
+      : nameOf(YOU) + "の戦績勝率 " + pct + "パーセント、" + nameOf(YOU) + " " + sc.you + "勝、" +
+        nameOf(BOT) + " " + sc.bot + "勝、引き分け" + sc.draw + "は含まない");
     // bar widths use the exact fraction; the number is rounded
     $("rateYou").style.width = decisive ? (sc.you / decisive * 100) + "%" : "0%";
     $("rateBot").style.width = decisive ? (sc.bot / decisive * 100) + "%" : "0%";
@@ -1191,25 +1215,26 @@
   }
   function verdictFor(p){
     if (gameOver) return winner === 0 ? "引き分け" : "決着";
-    if (p >= 90) return "あなた勝勢";
-    if (p >= 70) return "あなた大優勢";
-    if (p >= 58) return "あなた優勢";
-    if (p >= 54) return "あなたやや優勢";
+    var a = nameOf(YOU), b = nameOf(BOT);
+    if (p >= 90) return a + "勝勢";
+    if (p >= 70) return a + "大優勢";
+    if (p >= 58) return a + "優勢";
+    if (p >= 54) return a + "やや優勢";
     if (p > 46) return "互角";
-    if (p > 42) return "BOTやや優勢";
-    if (p > 30) return "BOT優勢";
-    if (p > 10) return "BOT大優勢";
-    return "BOT勝勢";
+    if (p > 42) return b + "やや優勢";
+    if (p > 30) return b + "優勢";
+    if (p > 10) return b + "大優勢";
+    return b + "勝勢";
   }
   function updatePosition(){
-    var key = game + "|" + turn + "|" + gameOver + "|" + winner + "|" +
+    var key = playMode + "|" + game + "|" + turn + "|" + gameOver + "|" + winner + "|" +
       board.map(function(r){ return r.join(""); }).join("/");
     if (key === lastMeterKey) return;
     lastMeterKey = key;
     var p = computeWinProb(), verdict = verdictFor(p);
     $("posVerdict").textContent = verdict;
     $("posTrack").setAttribute("aria-label",
-      "形勢 あなたが勝つ確率" + p + "パーセント、BOTが勝つ確率" + (100 - p) +
+      "形勢 " + nameOf(YOU) + "が勝つ確率" + p + "パーセント、" + nameOf(BOT) + "が勝つ確率" + (100 - p) +
       "パーセント、" + verdict);
     $("posYou").style.width = p + "%";
     $("posBot").style.width = (100 - p) + "%";
@@ -1234,8 +1259,8 @@
   }
   function legalSetForPlayer(){
     var set = {};
-    if (game !== "othello" || gameOver || turn !== YOU || busy) return set;
-    othelloLegal(board, YOU).forEach(function(m){ set[m.row + "," + m.col] = true; });
+    if (game !== "othello" || gameOver || !humanTurn() || busy) return set;
+    othelloLegal(board, turn).forEach(function(m){ set[m.row + "," + m.col] = true; });
     return set;
   }
   function render(){
@@ -1252,7 +1277,7 @@
       el.style.animationDelay = flipDelay !== undefined ? flipDelay + "ms" : "";
       dotEls[r][c].className = "legal-dot" + (legal[r + "," + c] ? " show" : "");
     }
-    var sc = scores[game];
+    var sc = curScores();
     $("scoreYou").textContent = sc.you;
     $("scoreBot").textContent = sc.bot;
     $("scoreDraw").textContent = sc.draw;
@@ -1265,14 +1290,16 @@
     $("sideBot").classList.toggle("active", !gameOver && turn === BOT);
     $("sideYou").classList.toggle("is-first", firstWho === YOU);
     $("sideBot").classList.toggle("is-first", firstWho === BOT);
-    var canPlay = !gameOver && !busy && turn === YOU;
+    document.body.classList.toggle("turn-pink", turn === BOT);
+    var canPlay = !gameOver && !busy && humanTurn();
     colBtns.forEach(function(b, col){ b.disabled = !canPlay || heights[col] >= ROWS; });
     for (var r2 = 0; r2 < ROWS; r2++) for (var c2 = 0; c2 < COLS; c2++){
       var dis = !canPlay || board[r2][c2] !== 0;
       if (game === "othello" && canPlay && !legal[r2 + "," + c2]) dis = true;
       cellBtns[r2][c2].disabled = dis;
     }
-    var hasPlayerMove = history.some(function(m){ return m.who === YOU; });
+    var hasPlayerMove = is2P() ? history.length > 0
+      : history.some(function(m){ return m.who === YOU; });
     $("undoBtn").disabled = busy || !hasPlayerMove;
     $("hintBtn").disabled = !canPlay;
     $("moves").innerHTML = history.length
@@ -1283,12 +1310,12 @@
   function refreshPreview(){
     var connect = game === "connect";
     var col = hoverCol !== null ? hoverCol : selectedCol;
-    var show = connect && !gameOver && !busy && turn === YOU && heights[col] < ROWS;
-    ghostEl.className = "ghost you" + (show ? " show" : "");
+    var show = connect && !gameOver && !busy && humanTurn() && heights[col] < ROWS;
+    ghostEl.className = "ghost " + (turn === BOT ? "bot" : "you") + (show ? " show" : "");
     ghostEl.style.left = ((col + 0.5) / COLS * 100) + "%";
     colHlEl.classList.toggle("show", show);
     colHlEl.style.left = (col / COLS * 100) + "%";
-    var hintShow = hintMove !== null && !gameOver && turn === YOU;
+    var hintShow = hintMove !== null && !gameOver && humanTurn();
     hintArrowEl.classList.toggle("show", hintShow && connect);
     if (hintShow) hintArrowEl.style.left = ((hintMove.col + 0.5) / COLS * 100) + "%";
     colNumEls.forEach(function(el, i){
@@ -1297,7 +1324,7 @@
     for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++){
       var b = cellBtns[r][c];
       b.classList.toggle("selected", !connect && r === selectedRow && c === selectedCol &&
-        !gameOver && turn === YOU);
+        !gameOver && humanTurn());
       b.classList.toggle("hinted", hintShow && !connect && r === hintMove.row && c === hintMove.col);
     }
   }
@@ -1321,13 +1348,15 @@
             if (board[wr][wc] === winWho) winSet[wr + "," + wc] = true;
         }
         if (counts.you > counts.bot){
-          winner = YOU; scores[game].you++;
-          setStatus("勝ち。" + counts.you + " 対 " + counts.bot + "。"); sndWin();
+          winner = YOU; curScores().you++;
+          setStatus(is2P() ? "1Pの勝ち。" + counts.you + " 対 " + counts.bot + "。"
+                           : "勝ち。" + counts.you + " 対 " + counts.bot + "。"); sndWin();
         } else if (counts.bot > counts.you){
-          winner = BOT; scores[game].bot++;
-          setStatus("負け。" + counts.you + " 対 " + counts.bot + "。"); sndLose();
+          winner = BOT; curScores().bot++;
+          if (is2P()){ setStatus("2Pの勝ち。" + counts.you + " 対 " + counts.bot + "。"); sndWin(); }
+          else { setStatus("負け。" + counts.you + " 対 " + counts.bot + "。"); sndLose(); }
         } else {
-          winner = 0; scores[game].draw++;
+          winner = 0; curScores().draw++;
           setStatus("引き分け。" + counts.you + " 対 " + counts.bot + "。");
         }
         busy = false; render(); return;
@@ -1337,16 +1366,15 @@
       if (!nextMoves){
         // pass: same player moves again
         turn = who;
-        setStatus(next === YOU
-          ? "あなたは置ける場所なし、パス。BOTが続ける。"
-          : "BOTは置ける場所なし、パス。あなたの番。", who === BOT);
+        setStatus(nameOf(next) + "は置ける場所なし、パス。" + nameOf(who) + "が続ける。",
+          who === BOT && !is2P());
         busy = true; render();
         var gen = gameGen;
         setTimeout(function(){
           if (gen !== gameGen || gameOver) return;
           busy = false;
-          if (turn === BOT){ render(); scheduleBot(); }
-          else { setStatus("あなたの番"); render(); startTimer(); }
+          if (turn === BOT && !is2P()){ render(); scheduleBot(); }
+          else { setStatus(turnStatus(turn)); render(); startTimer(); }
         }, 700);
         return;
       }
@@ -1357,21 +1385,25 @@
         gameOver = true; winner = who; winSet = {}; stopTimer();
         line.forEach(function(p){ winSet[p[0] + "," + p[1]] = true; });
         var word = WIN === 5 ? "五つ" : "四つ";
-        if (who === YOU){ scores[game].you++; setStatus("勝ち。" + word + "並んだ。"); sndWin(); }
-        else { scores[game].bot++; setStatus("負け。BOTの" + (WIN === 5 ? "五連" : "四連") + "。"); sndLose(); }
+        if (is2P()){
+          if (who === YOU) curScores().you++; else curScores().bot++;
+          setStatus(nameOf(who) + "の勝ち。" + word + "並んだ。"); sndWin();
+        }
+        else if (who === YOU){ curScores().you++; setStatus("勝ち。" + word + "並んだ。"); sndWin(); }
+        else { curScores().bot++; setStatus("負け。BOTの" + (WIN === 5 ? "五連" : "四連") + "。"); sndLose(); }
         busy = false; render(); return;
       }
       if (boardFull()){
-        gameOver = true; winner = 0; scores[game].draw++; stopTimer();
+        gameOver = true; winner = 0; curScores().draw++; stopTimer();
         setStatus("引き分け。盤面が埋まった。");
         busy = false; render(); return;
       }
       turn = other(who);
     }
     busy = false;
-    setStatus(turn === YOU ? "あなたの番" : "BOTの番", turn === BOT);
+    setStatus(turnStatus(turn), turn === BOT && !is2P());
     render();
-    if (turn === BOT) scheduleBot();
+    if (turn === BOT && !is2P()) scheduleBot();
     else startTimer();
   }
 
@@ -1442,25 +1474,25 @@
   }
 
   function playerPlace(row, col){
-    if (gameOver || busy || turn !== YOU || game === "connect") return;
+    if (gameOver || busy || !humanTurn() || game === "connect") return;
     if (board[row][col]){ setStatus("そのマスはもう埋まってる。"); return; }
-    if (game === "othello" && !othelloFlips(board, row, col, YOU)){
+    if (game === "othello" && !othelloFlips(board, row, col, turn)){
       setStatus("そこは挟めないから置けない。");
       return;
     }
     selectedRow = row; selectedCol = col;
-    place({ row: row, col: col }, YOU);
+    place({ row: row, col: col }, turn);
   }
   function playerDrop(col){
-    if (gameOver || busy || turn !== YOU || game !== "connect") return;
+    if (gameOver || busy || !humanTurn() || game !== "connect") return;
     var row = landingRow(heights, col);
     if (row < 0){ setStatus("その列はもういっぱい。"); return; }
     selectedCol = col;
-    place({ row: row, col: col }, YOU);
+    place({ row: row, col: col }, turn);
   }
 
   function scheduleBot(){
-    if (gameOver || turn !== BOT) return;
+    if (is2P() || gameOver || turn !== BOT) return;
     stopTimer();
     setStatus("BOTの番", true);
     render();
@@ -1480,58 +1512,37 @@
       board[3][3] = other(who); board[3][4] = who;
       board[4][3] = who;        board[4][4] = other(who);
     }
-    setStatus(turn === YOU ? "あなたの番" : "BOTの番", turn === BOT);
+    setStatus(turnStatus(turn), turn === BOT && !is2P());
     render();
-    if (turn === BOT) scheduleBot();
+    if (turn === BOT && !is2P()) scheduleBot();
     else startTimer();
   }
 
-  function spinRoulette(gen){
+  function spinDraw(gen){
+    // digital first-move draw: the two name lamps alternate fast, then
+    // decelerate in steps and stop on the result (50/50, no circular spin)
     var resultWho = Math.random() < 0.5 ? YOU : BOT;
-    var overlay = $("roulette"), wheel = $("wheel"), resultEl = $("rouletteResult");
+    var overlay = $("roulette"), resultEl = $("rouletteResult");
+    var sideYou = $("drawYou"), sideBot = $("drawBot"), bar = $("drawBar");
     resultEl.innerHTML = "";
+    sideYou.classList.remove("active");
+    sideBot.classList.remove("active");
+    bar.style.width = "0%";
     overlay.classList.add("show");
     overlay.setAttribute("aria-hidden", "false");
-    setStatus("先攻ルーレット…");
+    setStatus("先攻抽選中…");
     render();
-    var targetMod = (resultWho === YOU ? 270 : 90) + (Math.random() * 110 - 55);
-    var base = wheelRotation - (wheelRotation % 360);
-    var target = base + 360 * 5 + targetMod;
-    if (target <= wheelRotation + 360 * 4) target += 360;
-    var fromRot = wheelRotation;
-    wheelRotation = target;
-    var dur = reducedMotion ? 0 : 1500;
-    wheel.style.transition = "none";
-    if (dur){
-      var t0 = null, lastQ = null;
-      var stepWheel = function(ts){
-        if (gen !== gameGen) return;
-        if (t0 === null) t0 = ts;
-        var t = Math.min(1, (ts - t0) / dur);
-        var eased = 1 - Math.pow(1 - t, 3);
-        var ang = fromRot + (target - fromRot) * eased;
-        var q = t >= 1 ? target : Math.round(ang / 6) * 6;
-        if (q !== lastQ){ lastQ = q; wheel.style.transform = "rotate(" + q + "deg)"; }
-        if (t < 1) requestAnimationFrame(stepWheel);
-      };
-      requestAnimationFrame(stepWheel);
-    } else {
-      wheel.style.transform = "rotate(" + target + "deg)";
+    function showSide(who){
+      sideYou.classList.toggle("active", who === YOU);
+      sideBot.classList.toggle("active", who === BOT);
     }
-    if (dur && soundOn && audioCtx){
-      var ticks = 22;
-      for (var i = 0; i < ticks; i++){
-        (function(i){
-          var t = dur * (1 - Math.pow(1 - i / ticks, 2.2));
-          setTimeout(function(){ if (gen === gameGen) beep(1250, 0.03, "square", 0.025); }, t);
-        })(i);
-      }
-    }
-    setTimeout(function(){
+    function finish(){
       if (gen !== gameGen) return;
+      showSide(resultWho);
+      bar.style.width = "100%";
       resultEl.innerHTML = '<span class="dot ' + (resultWho === YOU ? "you" : "bot") + '"></span>' +
-        (resultWho === YOU ? "あなたが先攻" : "BOTが先攻");
-      setStatus(resultWho === YOU ? "あなたが先攻" : "BOTが先攻");
+        nameOf(resultWho) + "が先攻";
+      setStatus(nameOf(resultWho) + "が先攻");
       beep(resultWho === YOU ? 784 : 523, 0.2, "triangle", 0.09);
       beep(resultWho === YOU ? 1047 : 659, 0.26, "triangle", 0.09, 0.13);
       setTimeout(function(){
@@ -1540,30 +1551,85 @@
         overlay.setAttribute("aria-hidden", "true");
         beginPlay(resultWho);
       }, reducedMotion ? 500 : 650);
-    }, dur + 60);
+    }
+    if (reducedMotion){
+      setTimeout(finish, 350);
+      return;
+    }
+    var delays = [40,40,45,50,55,60,70,80,90,105,125,150,180,215,260];
+    // pick a flip count whose last side is the result
+    var startSide = Math.random() < 0.5 ? YOU : BOT;
+    var flips = delays.length;
+    var lastSide = flips % 2 === 1 ? startSide : other(startSide);
+    if (lastSide !== resultWho) flips -= 1;
+    var i = 0;
+    (function tick(){
+      if (gen !== gameGen) return;
+      var who = i % 2 === 0 ? startSide : other(startSide);
+      showSide(who);
+      bar.style.width = ((i + 1) / flips * 100) + "%";
+      if (soundOn && audioCtx) beep(who === YOU ? 990 : 660, 0.03, "square", 0.025);
+      i++;
+      if (i >= flips){ setTimeout(finish, 90); return; }
+      setTimeout(tick, delays[i]);
+    })();
+  }
+
+  function updateLabels(){
+    var two = is2P();
+    $("lampYouEn").textContent = two ? "1P TURN" : "YOUR TURN";
+    $("lampYouJp").textContent = two ? "1P" : "あなた";
+    $("lampBotEn").textContent = two ? "2P TURN" : "BOT TURN";
+    $("lampBotJp").textContent = two ? "2P" : "BOT";
+    $("nameYou").textContent = nameOf(YOU);
+    $("nameBot").textContent = nameOf(BOT);
+    $("countYou").setAttribute("aria-label", nameOf(YOU) + "の駒数");
+    $("countBot").setAttribute("aria-label", nameOf(BOT) + "の駒数");
+    $("rateLabel").innerHTML = (two ? "1P勝率" : "戦績勝率") + "<small>RECORD</small>";
+    $("rateEndYou").textContent = nameOf(YOU);
+    $("rateEndBot").textContent = nameOf(BOT);
+    $("posEndYou").textContent = nameOf(YOU) + "が勝つ確率（推定）";
+    $("posEndBot").textContent = nameOf(BOT);
+    $("drawNameYou").textContent = nameOf(YOU);
+    $("drawNameBot").textContent = nameOf(BOT);
+    $("firstYouBtn").textContent = nameOf(YOU);
+    $("firstBotBtn").textContent = nameOf(BOT);
   }
 
   function applyGameUI(){
     var g = GAMES[game];
     ROWS = g.rows; COLS = g.cols; WIN = g.win;
-    document.body.className = "game-" + game + (timerOn ? " timer-on" : "");
+    document.body.className = "game-" + game + (timerOn ? " timer-on" : "") +
+      (is2P() ? " mode-2p" : " mode-bot");
+    updateLabels();
     $("title").textContent = g.title;
     document.title = g.title;
     $("spec").textContent = g.spec;
-    $("wheelHub").textContent = g.hub;
-    var timerNote = timerOn ? "<br /><b>制限時間5秒</b>：あなたの手番だけ計測、時間切れで負け。" : "";
-    var posNote = "<br /><b>形勢メーター</b>は盤面評価から推定した、この対局であなたが勝つ確率。";
+    $("drawHub").textContent = g.hub;
+    var timerNote = timerOn
+      ? "<br /><b>制限時間5秒</b>：" + (is2P()
+          ? "両者の手番を計測、時間切れはその手番の負け。"
+          : "あなたの手番だけ計測、時間切れで負け。")
+      : "";
+    var posNote = "<br /><b>形勢メーター</b>は盤面評価から推定した、この対局で" +
+      nameOf(YOU) + "が勝つ確率。";
+    var firstNote = firstMode === "roulette"
+      ? "先攻は<b>抽選</b>で五分五分。"
+      : "先攻は<b>" + nameOf(firstMode === "bot" ? BOT : YOU) + "</b>固定。";
+    var passNote = is2P()
+      ? "<b>2PLAYER</b>は1台のスマホを手番ごとに交換して遊ぶ（<b>黄色＝1P／ピンク＝2P</b>）。"
+      : "";
     if (game === "gomoku"){
-      $("help").innerHTML =
-        "先攻は<b>ルーレット</b>で五分五分。<b>ZERO GRAVITY</b>は重力なし、9×9の空きマスを直接タップして置く。縦・横・斜め、どれかで<b>5つ並べたら勝ち</b>。<br />" +
+      $("help").innerHTML = passNote + firstNote +
+        "<b>ZERO GRAVITY</b>は重力なし、9×9の空きマスを直接タップして置く。縦・横・斜め、どれかで<b>5つ並べたら勝ち</b>。<br />" +
         "キーボードは <b>← ↑ ↓ →</b> でマス選び、<b>Enter</b> で置く。手順は <b>列-段</b>（段は下から数える）。" + posNote + timerNote;
     } else if (game === "connect"){
-      $("help").innerHTML =
-        "先攻は<b>ルーレット</b>で五分五分。<b>GRAVITY</b>は列をタップ（クリック）で落として積み上げる。縦・横・斜め、どれかで<b>4つ並べたら勝ち</b>。<br />" +
+      $("help").innerHTML = passNote + firstNote +
+        "<b>GRAVITY</b>は列をタップ（クリック）で落として積み上げる。縦・横・斜め、どれかで<b>4つ並べたら勝ち</b>。<br />" +
         "キーボードは <b>← →</b> で列選び、<b>Enter</b> で落とす。<b>1〜7</b> キーで直接その列へ。" + posNote + timerNote;
     } else {
-      $("help").innerHTML =
-        "先攻は<b>ルーレット</b>で五分五分。先手がオセロの黒の役（色は<b>黄色＝あなた／ピンク＝BOT</b>のまま、先手バッジで表示）。" +
+      $("help").innerHTML = passNote + firstNote +
+        "先手がオセロの黒の役（色は<b>黄色＝" + nameOf(YOU) + "／ピンク＝" + nameOf(BOT) + "</b>のまま、先手バッジで表示）。" +
         "相手の駒を挟めるマス（<b>水色の点</b>）にだけ置けて、挟んだ駒は全部ひっくり返る。置ける場所がなければ<b>パス</b>、両者置けなくなったら駒の多い方が勝ち。<br />" +
         "キーボードは <b>← ↑ ↓ →</b> でマス選び、<b>Enter</b> で置く。" + posNote + timerNote;
     }
@@ -1583,7 +1649,7 @@
     hintMove = null; hoverCol = null;
     selectedRow = Math.floor(ROWS / 2); selectedCol = Math.floor(COLS / 2);
     if (firstMode === "roulette"){
-      spinRoulette(gameGen);
+      spinDraw(gameGen);
     } else {
       $("roulette").classList.remove("show");
       beginPlay(firstMode === "bot" ? BOT : YOU);
@@ -1591,23 +1657,28 @@
   }
 
   function undo(){
-    if (busy) return;
-    var idx = -1;
-    for (var i = history.length - 1; i >= 0; i--){
-      if (history[i].who === YOU){ idx = i; break; }
+    if (busy || !history.length) return;
+    var idx;
+    if (is2P()){
+      idx = history.length - 1; // pass-and-play: take back exactly one move
+    } else {
+      idx = -1;
+      for (var i = history.length - 1; i >= 0; i--){
+        if (history[i].who === YOU){ idx = i; break; }
+      }
+      if (idx < 0) return;
     }
-    if (idx < 0) return;
     stopTimer();
-    if (gameOver && winner === YOU) scores[game].you = Math.max(0, scores[game].you - 1);
-    if (gameOver && winner === BOT) scores[game].bot = Math.max(0, scores[game].bot - 1);
-    if (gameOver && winner === 0) scores[game].draw = Math.max(0, scores[game].draw - 1);
-    var snap = history[idx].snap;
+    if (gameOver && winner === YOU) curScores().you = Math.max(0, curScores().you - 1);
+    if (gameOver && winner === BOT) curScores().bot = Math.max(0, curScores().bot - 1);
+    if (gameOver && winner === 0) curScores().draw = Math.max(0, curScores().draw - 1);
+    var snap = history[idx].snap, undoneWho = history[idx].who;
     board = cloneBoard(snap.board);
     heights = snap.heights.slice();
     history = history.slice(0, idx);
     gameOver = false; winner = null; winSet = null; hintMove = null; flipMap = {};
-    turn = YOU;
-    setStatus("あなたの番");
+    turn = is2P() ? undoneWho : YOU;
+    setStatus(turnStatus(turn));
     render();
     startTimer();
   }
@@ -1618,6 +1689,14 @@
       x.setAttribute("aria-pressed", x === btn ? "true" : "false");
     });
   }
+  $("modeSeg").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-mode]"); if (!b) return;
+    var next = b.getAttribute("data-mode");
+    if (next === playMode) return;
+    playMode = next;
+    segSelect(this, b);
+    newGame();
+  });
   $("gameSeg").addEventListener("click", function(e){
     var b = e.target.closest("button[data-game]"); if (!b) return;
     var next = b.getAttribute("data-game");
@@ -1632,7 +1711,7 @@
     if (next === timerOn) return;
     timerOn = next;
     segSelect(this, b);
-    newGame(); // toggling the timer resets the board and re-spins the roulette
+    newGame(); // toggling the timer resets the board and re-runs the first-move draw
   });
   $("diffSeg").addEventListener("click", function(e){
     var b = e.target.closest("button[data-diff]"); if (!b) return;
@@ -1648,12 +1727,12 @@
   $("restartBtn").addEventListener("click", newGame);
   $("undoBtn").addEventListener("click", undo);
   $("hintBtn").addEventListener("click", function(){
-    if (gameOver || busy || turn !== YOU) return;
+    if (gameOver || busy || !humanTurn()) return;
     var best = hintForPlayer();
     if (!best) return;
     hintMove = best;
     selectedRow = best.row; selectedCol = best.col;
-    setStatus("ヒント：" + (game === "connect"
+    setStatus("ヒント" + (is2P() ? "（" + nameOf(turn) + "）" : "") + "：" + (game === "connect"
       ? (best.col + 1) + "列目"
       : cellLabel(best.row, best.col)) + "がよさそう。");
     beep(880, 0.12, "sine", 0.06);

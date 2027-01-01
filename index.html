@@ -367,7 +367,20 @@
   body.turn-pink .cell-btns button.selected:not(:disabled)::after{background:var(--bot)}
   body.turn-pink .hint-arrow{border-top-color:var(--bot)}
   body.turn-pink .col-nums span.hinted{color:var(--bot)}
-  .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  /* board + side rail: restart stays beside the board, no scrolling to reach it */
+  .board-wrap{display:flex;gap:8px;align-items:stretch}
+  .board-wrap .stage{flex:1 1 auto;min-width:0;margin:0}
+  .side-rail{flex:0 0 54px;display:flex}
+  .restart-rail{flex:1;width:100%;border:1px solid var(--you);border-radius:8px;
+    background:var(--you);color:#241a00;font-weight:400;font-size:19px;
+    writing-mode:vertical-rl;letter-spacing:.32em;padding:14px 0;
+    display:flex;align-items:center;justify-content:center;gap:14px;
+    box-shadow:inset 0 1px 0 #fff, inset 0 -4px 0 rgba(0,0,0,.22), var(--shadow)}
+  .restart-rail::before{content:"";width:9px;height:9px;border-radius:50%;
+    background:#241a00;flex:none}
+  .restart-rail:active{transform:translateY(2px);
+    box-shadow:inset 0 1px 0 #fff, inset 0 -2px 0 rgba(0,0,0,.22), 0 2px 0 rgba(0,0,0,.55)}
+  .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .actions button{border:1px solid #3a4654;background:#1a232e;
     color:var(--ink);font-weight:400;font-size:15px;border-radius:6px;padding:10px 4px;min-height:50px;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 3px 0 #05080c}
@@ -376,9 +389,6 @@
   .actions button:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 1px 0 #05080c}
   .actions button:disabled{opacity:.42;cursor:default;transform:none}
   .actions button:disabled::before{background:#31404e;box-shadow:none}
-  .actions button.primary{background:var(--you);
-    border-color:var(--you);color:#241a00;box-shadow:inset 0 1px 0 #fff, 0 3px 0 #6e5600}
-  .actions button.primary::before{background:#241a00;box-shadow:none}
   .moves{font-family:var(--mono);color:var(--muted);font-size:13px;text-align:left;
     margin:12px 0 0;min-height:20px;word-break:break-all;line-height:1.6;
     background:#020a12;border:1px solid rgba(56,225,255,.28);border-radius:5px;padding:8px 12px;
@@ -387,7 +397,10 @@
   .help{color:var(--muted);font-size:13px;line-height:1.7;margin:10px 2px 0;text-align:center}
   .help b{color:var(--ink)}
   @media (max-width:430px){
-    .actions{grid-template-columns:repeat(2,1fr)}
+    .board-wrap{gap:6px}
+    .side-rail{flex-basis:48px}
+    .restart-rail{font-size:17px;letter-spacing:.26em}
+    .board-wrap .stage{padding-left:8px;padding-right:8px}
     .ctl-label{min-width:60px;font-size:13px}
     .seg button{font-size:14px}
     .seg button::before{margin-right:4px}
@@ -502,6 +515,7 @@
     <span class="t-num" id="timerNum">5.0</span>
   </div>
 
+  <div class="board-wrap">
   <div class="stage" id="stage">
     <div class="mfd-head" aria-hidden="true"><span>MFD-01 // TACTICAL BOARD</span><span class="rec"><span class="rec-dot" aria-hidden="true"></span>LIVE</span></div>
     <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span>
@@ -536,6 +550,10 @@
       <div class="draw-track" aria-hidden="true"><div class="draw-bar" id="drawBar"></div></div>
       <div class="result" id="rouletteResult"></div>
     </div>
+  </div>
+  <div class="side-rail">
+    <button type="button" id="restartBtn" class="restart-rail">最初から</button>
+  </div>
   </div>
 
   <section class="controls" aria-label="設定と操作">
@@ -581,7 +599,6 @@
       <button type="button" id="hintBtn">ヒント</button>
       <button type="button" id="undoBtn">一手戻す</button>
       <button type="button" id="soundBtn" aria-pressed="true">音 ON</button>
-      <button type="button" id="restartBtn" class="primary">最初から</button>
     </div>
   </section>
 

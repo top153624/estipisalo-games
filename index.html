@@ -8,27 +8,25 @@
 <title>五目並べ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet" />
 <style>
   :root{
     color-scheme: dark;
     --bg:#07090c; --panel:#11161c; --panel2:#0b1016; --ink:#eafcff; --muted:#8fb4c4;
     --line:rgba(56,225,255,.42); --cyan:#38e1ff; --cyan-soft:#a5f3ff;
     --cyan-dim:rgba(56,225,255,.6); --socket:#02070f;
-    --you:#ffe600; --you-deep:#d9a400; --you-gloss:#fff9a8; --you-glow:rgba(255,230,0,.85);
-    --bot:#ff2ea6; --bot-deep:#c4007a; --bot-gloss:#ffb3dd; --bot-glow:rgba(255,46,166,.85);
+    --you:#ffe600; --you-deep:#d9a400; --you-gloss:#fff9a8;
+    --bot:#ff2ea6; --bot-deep:#c4007a; --bot-gloss:#ffb3dd;
     --amber:#ffb000; --metal:#1a2129; --metal-hi:#2b3540;
     --mono:"DotGothic16",monospace;
-    --industrial:"Zen Kaku Gothic New",system-ui,sans-serif;
-    --shadow:0 18px 44px rgba(0,0,0,.65);
+    --industrial:"DotGothic16",monospace;
+    --shadow:0 10px 24px rgba(0,0,0,.55);
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{
-    font-family:"Zen Kaku Gothic New",system-ui,sans-serif;
+    font-family:"DotGothic16",monospace;
     background:
-      radial-gradient(900px 420px at 50% -10%, rgba(56,225,255,.10), transparent 70%),
-      radial-gradient(700px 360px at 90% 110%, rgba(255,46,166,.06), transparent 70%),
       repeating-linear-gradient(0deg, rgba(255,255,255,.014) 0 1px, transparent 1px 3px),
       linear-gradient(180deg,#0b0f14,#05070a 60%,#04060a);
     color:var(--ink); min-height:100dvh;
@@ -41,7 +39,7 @@
   .plate{font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--cyan-dim);text-transform:uppercase}
 
   /* riveted instrument panel */
-  .panel,.score,.controls,.status,.timer{
+  .panel,.score,.controls,.status,.timer,.position{
     background:
       radial-gradient(circle at 10px 10px, #3a4654 0 2.5px, #0a0e13 3px 4px, transparent 4.5px),
       radial-gradient(circle at calc(100% - 10px) 10px, #3a4654 0 2.5px, #0a0e13 3px 4px, transparent 4.5px),
@@ -55,96 +53,120 @@
   .sysbar{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);
     font-size:11px;letter-spacing:.18em;color:var(--cyan-dim);padding:2px 2px 8px;
     border-bottom:1px solid rgba(56,225,255,.22);text-transform:uppercase;white-space:nowrap}
-  .sysbar .pwr{color:#51ff9e;text-shadow:0 0 8px rgba(81,255,158,.8)}
+  .sysbar .pwr{color:#51ff9e;}
   .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:12px 2px 2px}
-  h1{font-family:var(--industrial);font-weight:900;transform:scaleY(1.18);transform-origin:left bottom;font-size:clamp(28px,7vw,38px);
+  h1{font-family:var(--mono);font-weight:400;font-size:clamp(28px,7vw,38px);
     letter-spacing:.02em;margin:6px 0 2px;line-height:1.1;color:var(--cyan-soft);
-    text-shadow:0 0 6px rgba(56,225,255,.9),0 0 20px rgba(56,225,255,.45)}
+    }
   .spec-box{text-align:right;border:1px solid rgba(56,225,255,.3);border-radius:4px;
-    background:rgba(2,10,18,.75);padding:6px 10px 7px;box-shadow:inset 0 0 14px rgba(56,225,255,.12)}
+    background:rgba(2,10,18,.75);padding:6px 10px 7px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.5)}
   .spec{font-family:var(--mono);color:var(--cyan);font-size:13px;letter-spacing:.1em;
-    white-space:nowrap;text-shadow:0 0 8px rgba(56,225,255,.65);margin-top:2px}
+    white-space:nowrap;margin-top:2px}
 
   /* annunciator lamps */
   .annunciator{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 0}
   .lamp{border:1px solid #333f4c;border-radius:5px;background:linear-gradient(180deg,#161d25,#0a0f15);
     padding:7px 4px 6px;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.07), inset 0 -8px 14px rgba(0,0,0,.5);
-    transition:background .2s, box-shadow .2s, color .2s}
+    transition:background .08s steps(2,end), color .08s steps(2,end)}
   .lamp .en{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:#5f7c8c}
-  .lamp .jp{display:block;font-size:12px;font-weight:900;color:#6d8a99;margin-top:1px;white-space:nowrap}
+  .lamp .jp{display:block;font-size:12px;font-weight:400;color:#6d8a99;margin-top:1px;white-space:nowrap}
   body:has(#sideYou.active) .lamp-you{background:linear-gradient(180deg,#fff3a0,var(--you) 55%,#c9a400);
-    box-shadow:0 0 16px var(--you-glow), inset 0 1px 0 #fff}
+    box-shadow:inset 0 1px 0 #fff, inset 0 -3px 0 rgba(0,0,0,.25)}
   body:has(#sideYou.active) .lamp-you .en,body:has(#sideYou.active) .lamp-you .jp{color:#2a1e00}
   body:has(#sideBot.active) .lamp-bot{background:linear-gradient(180deg,#ffc2e4,var(--bot) 55%,#b80072);
-    box-shadow:0 0 16px var(--bot-glow), inset 0 1px 0 #fff}
+    box-shadow:inset 0 1px 0 #fff, inset 0 -3px 0 rgba(0,0,0,.25)}
   body:has(#sideBot.active) .lamp-bot .en,body:has(#sideBot.active) .lamp-bot .jp{color:#fff}
-  body:has(.status.is-thinking) .lamp-bot{animation:lampblink .55s steps(2,start) infinite}
+  body:has(.status.is-thinking) .lamp-bot{animation:lampblink .36s steps(2,start) infinite}
   body.timer-on .lamp-timer{background:linear-gradient(180deg,#ffd98a,var(--amber) 55%,#b97a00);
-    box-shadow:0 0 16px rgba(255,176,0,.75), inset 0 1px 0 #fff}
+    box-shadow:inset 0 1px 0 #fff, inset 0 -3px 0 rgba(0,0,0,.25)}
   body.timer-on .lamp-timer .en,body.timer-on .lamp-timer .jp{color:#2a1a00}
   body:has(#timer.warn) .lamp-warn{background:linear-gradient(180deg,#ff8ac8,#ff145f 55%,#a8003e);
-    box-shadow:0 0 20px rgba(255,20,95,.9), inset 0 1px 0 #fff;animation:lampblink .3s steps(2,start) infinite}
+    box-shadow:inset 0 1px 0 #fff, inset 0 -3px 0 rgba(0,0,0,.25);animation:lampblink .24s steps(2,start) infinite}
   body:has(#timer.warn) .lamp-warn .en,body:has(#timer.warn) .lamp-warn .jp{color:#fff}
   @keyframes lampblink{50%{filter:brightness(.55)}}
 
   .score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;
     padding:14px 16px 12px;margin:8px 0 10px}
-  .side{display:flex;align-items:center;gap:8px;font-weight:900;font-size:16px;flex-wrap:wrap}
+  .side{display:flex;align-items:center;gap:8px;font-weight:400;font-size:16px;flex-wrap:wrap}
   .side.bot{justify-content:flex-end}
   .side .num{font-family:var(--mono);font-size:28px;line-height:1;color:var(--cyan-soft);
     background:#020a12;border:1px solid rgba(56,225,255,.3);border-radius:4px;padding:3px 8px;
-    box-shadow:inset 0 0 12px rgba(56,225,255,.18);text-shadow:0 0 9px rgba(56,225,255,.8)}
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.8);}
   .side .count{font-family:var(--mono);font-size:15px;color:var(--cyan-soft);display:none}
   body.game-othello .side .count{display:inline}
   .first-badge{display:none;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:#03222e;background:var(--cyan);
-    border-radius:2px;padding:2px 6px;box-shadow:0 0 9px rgba(56,225,255,.7)}
+    border-radius:2px;padding:2px 6px}
   .side.is-first .first-badge{display:inline-block}
-  #sideYou.active .name{color:var(--you);text-shadow:0 0 10px var(--you-glow)}
-  #sideBot.active .name{color:var(--bot);text-shadow:0 0 10px var(--bot-glow)}
-  .draws{text-align:center;color:var(--muted);font-size:11px;font-weight:700;line-height:1.3;font-family:var(--mono);letter-spacing:.14em}
+  #sideYou.active .name{color:var(--you);}
+  #sideBot.active .name{color:var(--bot);}
+  .draws{text-align:center;color:var(--muted);font-size:11px;font-weight:400;line-height:1.3;font-family:var(--mono);letter-spacing:.14em}
   .draws .num{font-size:20px;color:var(--ink)}
   .mini-disc{width:22px;height:22px;border-radius:50%;flex:none}
-  .mini-disc.you{background:radial-gradient(circle at 34% 28%, var(--you-gloss), var(--you) 58%, var(--you-deep));box-shadow:0 0 10px var(--you-glow), inset 0 -3px 0 rgba(0,0,0,.22)}
-  .mini-disc.bot{background:radial-gradient(circle at 34% 28%, var(--bot-gloss), var(--bot) 58%, var(--bot-deep));box-shadow:0 0 10px var(--bot-glow), inset 0 -3px 0 rgba(0,0,0,.22)}
+  .mini-disc.you{background:radial-gradient(circle at 34% 28%, var(--you-gloss), var(--you) 58%, var(--you-deep));box-shadow:inset 0 -3px 0 rgba(0,0,0,.22)}
+  .mini-disc.bot{background:radial-gradient(circle at 34% 28%, var(--bot-gloss), var(--bot) 58%, var(--bot-deep));box-shadow:inset 0 -3px 0 rgba(0,0,0,.22)}
 
   /* win-rate gauge */
   .rate{grid-column:1/-1;border-top:1px dashed rgba(56,225,255,.28);padding-top:10px;margin-top:4px}
   .rate-head{display:flex;align-items:baseline;gap:10px}
-  .rate-label{font-weight:900;font-size:13px;color:var(--cyan-soft);letter-spacing:.14em}
+  .rate-label{font-weight:400;font-size:13px;color:var(--cyan-soft);letter-spacing:.14em}
   .rate-label small{font-family:var(--mono);font-weight:400;font-size:10px;color:var(--cyan-dim);letter-spacing:.2em;margin-left:6px}
   .rate-pct{font-family:var(--mono);font-size:32px;line-height:1;color:var(--you);
-    text-shadow:0 0 10px var(--you-glow),0 0 22px rgba(255,230,0,.4);min-width:3.4ch}
-  .rate-pct.empty{color:var(--muted);text-shadow:none}
-  .rate-detail{margin-left:auto;color:var(--muted);font-size:12px;font-weight:700;text-align:right;white-space:nowrap}
+    min-width:3.4ch}
+  .rate-pct.empty{color:var(--muted);}
+  .rate-detail{margin-left:auto;color:var(--muted);font-size:12px;font-weight:400;text-align:right;white-space:nowrap}
   .rate-track{position:relative;display:flex;height:18px;margin-top:8px;border:1px solid var(--line);
     border-radius:3px;background:#020a12;overflow:hidden;
-    box-shadow:inset 0 0 12px rgba(56,225,255,.2),0 0 10px rgba(56,225,255,.14)}
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.8)}
   .rate-track::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
     background:repeating-linear-gradient(90deg, rgba(2,8,14,.85) 0 2px, transparent 2px 10px)}
-  .rate-you,.rate-bot{height:100%;width:0;transition:width .7s cubic-bezier(.2,.8,.25,1)}
-  .rate-you{background:linear-gradient(180deg,var(--you-gloss),var(--you) 45%,var(--you-deep));box-shadow:0 0 14px var(--you-glow)}
-  .rate-bot{background:linear-gradient(180deg,var(--bot-gloss),var(--bot) 45%,var(--bot-deep));box-shadow:0 0 14px var(--bot-glow)}
+  .rate-you,.rate-bot{height:100%;width:0;transition:width .21s steps(7,end)}
+  .rate-you{background:linear-gradient(180deg,var(--you-gloss),var(--you) 45%,var(--you-deep))}
+  .rate-bot{background:linear-gradient(180deg,var(--bot-gloss),var(--bot) 45%,var(--bot-deep))}
   .rate-mid{position:absolute;left:50%;top:-1px;bottom:-1px;width:2px;margin-left:-1px;z-index:3;
-    background:#fff;box-shadow:0 0 8px rgba(165,243,255,.95)}
+    background:#fff}
   .rate-scale{position:relative;height:14px;font-family:var(--mono);font-size:10px;color:var(--cyan-dim);margin-top:3px}
   .rate-scale span{position:absolute;transform:translateX(-50%)}
   .rate-scale span::before{content:"";position:absolute;left:50%;top:-4px;width:1px;height:4px;background:var(--cyan-dim)}
-  .rate-ends{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;font-weight:900}
+  .rate-ends{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;font-weight:400}
   .rate-ends .you{color:var(--you)} .rate-ends .bot{color:var(--bot)}
   .rate-ends .mid{font-family:var(--mono);color:var(--muted);font-size:10px;letter-spacing:.18em}
-  .rate.flash .rate-track{animation:rateflash .7s ease-out}
-  @keyframes rateflash{0%{box-shadow:inset 0 0 12px rgba(56,225,255,.2),0 0 24px rgba(56,225,255,.95)}
-    100%{box-shadow:inset 0 0 12px rgba(56,225,255,.2),0 0 10px rgba(56,225,255,.14)}}
+  .rate.flash .rate-track{animation:rateflash .21s steps(3,end)}
+  @keyframes rateflash{0%{filter:brightness(1.9)}100%{filter:brightness(1)}}
+
+  /* position meter: estimated win probability for this game */
+  .position{padding:10px 16px 9px;margin:0 0 8px}
+  .pos-head{display:flex;align-items:baseline;gap:10px}
+  .pos-label{font-size:13px;color:var(--cyan-soft);letter-spacing:.14em;white-space:nowrap}
+  .pos-label small{font-size:10px;color:var(--cyan-dim);letter-spacing:.2em;margin-left:6px}
+  .pos-pct{font-size:28px;line-height:1;min-width:3.2ch}
+  .pos-pct.you{color:var(--you)}
+  .pos-pct.bot{color:var(--bot);margin-left:auto;text-align:right}
+  .pos-verdict{font-size:13px;color:var(--ink);border:1px solid rgba(56,225,255,.35);
+    border-radius:2px;padding:2px 7px;white-space:nowrap;background:#020a12}
+  .pos-track{position:relative;display:flex;height:16px;margin-top:7px;border:1px solid var(--line);
+    border-radius:3px;background:#020a12;overflow:hidden;box-shadow:inset 0 2px 6px rgba(0,0,0,.8)}
+  .pos-track::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+    background:repeating-linear-gradient(90deg, rgba(2,8,14,.85) 0 2px, transparent 2px 10px)}
+  .pos-you,.pos-bot{height:100%;width:50%;transition:width .21s steps(7,end)}
+  .pos-you{background:linear-gradient(180deg,var(--you-gloss),var(--you) 45%,var(--you-deep))}
+  .pos-bot{background:linear-gradient(180deg,var(--bot-gloss),var(--bot) 45%,var(--bot-deep))}
+  .pos-mid{position:absolute;left:50%;top:-1px;bottom:-1px;width:2px;margin-left:-1px;z-index:3;background:#fff}
+  .pos-needle{position:absolute;left:50%;top:-1px;bottom:-1px;width:4px;margin-left:-2px;z-index:4;
+    background:#0b0f14;border-left:1px solid #fff;border-right:1px solid #fff;
+    transition:left .21s steps(7,end)}
+  .pos-ends{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;margin-top:3px}
+  .pos-ends .you{color:var(--you)} .pos-ends .bot{color:var(--bot)}
+  .pos-ends .mid{color:var(--muted);font-size:10px;letter-spacing:.18em}
 
   .status{min-height:46px;display:flex;align-items:center;justify-content:center;gap:10px;
-    font-size:18px;font-weight:900;text-align:center;margin:0 0 8px;padding:8px 14px;
-    text-shadow:0 0 12px rgba(56,225,255,.35)}
+    font-size:18px;font-weight:400;text-align:center;margin:0 0 8px;padding:8px 14px;
+    }
   .status .msg-plate{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--cyan-dim);
     border:1px solid rgba(56,225,255,.3);border-radius:2px;padding:2px 5px;flex:none}
   .status .thinking{display:none;gap:4px}
-  .status .thinking i{width:7px;height:7px;border-radius:50%;background:var(--bot);box-shadow:0 0 8px var(--bot-glow);animation:blink .9s infinite}
-  .status .thinking i:nth-child(2){animation-delay:.18s}
-  .status .thinking i:nth-child(3){animation-delay:.36s}
+  .status .thinking i{width:7px;height:7px;border-radius:50%;background:var(--bot);animation:blink .45s steps(3,end) infinite}
+  .status .thinking i:nth-child(2){animation-delay:.09s}
+  .status .thinking i:nth-child(3){animation-delay:.18s}
   .status.is-thinking .thinking{display:inline-flex}
   @keyframes blink{0%,100%{opacity:.2;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
 
@@ -152,20 +174,19 @@
   .timer{display:none;align-items:center;gap:10px;max-width:600px;margin:0 auto 10px;padding:10px 16px}
   body.timer-on .timer{display:flex}
   .timer .t-label{font-family:var(--mono);color:var(--amber);font-size:12px;letter-spacing:.12em;white-space:nowrap;
-    text-shadow:0 0 8px rgba(255,176,0,.6)}
+    }
   .timer .t-track{position:relative;flex:1;height:16px;border:1px solid rgba(255,176,0,.5);border-radius:3px;background:#0d0902;overflow:hidden;
-    box-shadow:inset 0 0 12px rgba(255,176,0,.18)}
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.8)}
   .timer .t-track::after{content:"";position:absolute;inset:0;
     background:repeating-linear-gradient(90deg, rgba(5,3,0,.9) 0 2px, transparent 2px 12px)}
-  .timer .t-bar{height:100%;width:100%;background:linear-gradient(180deg,#ffe1a0,var(--amber) 50%,#b97a00);
-    box-shadow:0 0 12px rgba(255,176,0,.8)}
+  .timer .t-bar{height:100%;width:100%;background:linear-gradient(180deg,#ffe1a0,var(--amber) 50%,#b97a00)}
   .timer .t-num{font-family:var(--mono);font-size:24px;min-width:58px;text-align:right;color:var(--amber);
     background:#0d0902;border:1px solid rgba(255,176,0,.45);border-radius:3px;padding:1px 7px;
-    text-shadow:0 0 10px rgba(255,176,0,.85)}
-  .timer.warn .t-bar{background:linear-gradient(180deg,#ffb3dd,var(--bot) 50%,var(--bot-deep));box-shadow:0 0 14px var(--bot-glow)}
-  .timer.warn .t-num,.timer.warn .t-label{color:var(--bot);text-shadow:0 0 10px var(--bot-glow)}
+    }
+  .timer.warn .t-bar{background:linear-gradient(180deg,#ffb3dd,var(--bot) 50%,var(--bot-deep))}
+  .timer.warn .t-num,.timer.warn .t-label{color:var(--bot);}
   .timer.warn .t-num{border-color:var(--bot)}
-  .timer.warn{animation:timerpulse .25s ease-in-out infinite alternate}
+  .timer.warn{animation:timerpulse .18s steps(2,end) infinite alternate}
   @keyframes timerpulse{from{filter:brightness(1)}to{filter:brightness(1.35)}}
   .timer.idle{opacity:.55}
 
@@ -181,9 +202,9 @@
     box-shadow:inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 0 1px rgba(0,0,0,.6), var(--shadow)}
   .mfd-head{position:absolute;top:6px;left:34px;right:34px;display:flex;justify-content:space-between;
     font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--cyan-dim);text-transform:uppercase;white-space:nowrap}
-  .mfd-head .rec{color:var(--bot);text-shadow:0 0 8px var(--bot-glow)}
+  .mfd-head .rec{color:var(--bot);}
   .corner{position:absolute;width:22px;height:22px;z-index:7;pointer-events:none;
-    border:0 solid var(--cyan);filter:drop-shadow(0 0 5px rgba(56,225,255,.8))}
+    border:0 solid var(--cyan)}
   .corner.tl{top:20px;left:6px;border-top-width:2px;border-left-width:2px}
   .corner.tr{top:20px;right:6px;border-top-width:2px;border-right-width:2px}
   .corner.bl{bottom:4px;left:6px;border-bottom-width:2px;border-left-width:2px}
@@ -191,14 +212,14 @@
   .preview{position:relative;height:58px;display:none}
   body.game-connect .preview{display:block}
   .ghost{position:absolute;top:50%;width:11.7%;aspect-ratio:1;border-radius:50%;
-    transform:translate(-50%,-50%);opacity:0;transition:left .13s ease,opacity .15s ease;
-    box-shadow:0 0 16px var(--you-glow), inset 0 -4px 0 rgba(0,0,0,.22);pointer-events:none}
+    transform:translate(-50%,-50%);opacity:0;transition:left .08s steps(3,end),opacity .08s steps(2,end);
+    box-shadow:inset 0 -4px 0 rgba(0,0,0,.22);pointer-events:none}
   .ghost.show{opacity:.95}
   .ghost.you{background:radial-gradient(circle at 34% 28%, var(--you-gloss), var(--you) 58%, var(--you-deep))}
   .hint-arrow{position:absolute;top:-2px;transform:translateX(-50%);font-size:20px;color:var(--cyan);
-    opacity:0;transition:left .15s ease,opacity .15s ease;pointer-events:none;line-height:1;
-    text-shadow:0 0 10px rgba(56,225,255,.9)}
-  .hint-arrow.show{opacity:1;animation:bob .7s ease-in-out infinite alternate}
+    opacity:0;transition:left .08s steps(3,end),opacity .08s steps(2,end);pointer-events:none;line-height:1;
+    }
+  .hint-arrow.show{opacity:1;animation:bob .32s steps(3,end) infinite alternate}
   @keyframes bob{from{margin-top:0}to{margin-top:5px}}
   .board{position:relative;border-radius:5px;
     background:
@@ -206,54 +227,52 @@
       linear-gradient(90deg, rgba(56,225,255,.14) 1px, transparent 1px),
       radial-gradient(120% 120% at 50% 0%, #0a2036, #030b15 74%);
     border:2px solid var(--cyan);
-    box-shadow:0 0 16px rgba(56,225,255,.5),0 0 44px rgba(56,225,255,.2),
-      inset 0 0 30px rgba(56,225,255,.14), inset 0 0 90px rgba(0,0,0,.55);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.6), inset 0 0 60px rgba(0,0,0,.5);
     overflow:hidden}
   .board::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;
-    background:
-      repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px),
-      linear-gradient(115deg, rgba(165,243,255,.07), transparent 42%)}
+    background:repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px)}
   .row-nums{position:absolute;inset:0;z-index:6;display:grid;pointer-events:none;
     font-family:var(--mono);font-size:10px;color:rgba(165,243,255,.75);
-    text-shadow:0 0 6px rgba(56,225,255,.8)}
+    }
   .row-nums span{display:flex;align-items:center;padding-left:4px}
   .col-hl{position:absolute;top:0;bottom:0;background:rgba(56,225,255,.13);
     box-shadow:inset 1px 0 0 rgba(56,225,255,.45), inset -1px 0 0 rgba(56,225,255,.45);
-    opacity:0;transition:left .13s ease,opacity .15s ease;pointer-events:none}
+    opacity:0;transition:left .08s steps(3,end),opacity .08s steps(2,end);pointer-events:none}
   .col-hl.show{opacity:1}
   .cells{position:absolute;inset:0;display:grid}
   .cell{display:flex;align-items:center;justify-content:center;position:relative}
   .socket{width:82%;aspect-ratio:1;border-radius:50%;
     background:radial-gradient(circle at 50% 42%, #0a1e33, var(--socket) 74%);
-    box-shadow:inset 0 4px 9px rgba(0,0,0,.85), inset 0 -2px 3px rgba(165,243,255,.16),
-      0 0 0 2px rgba(56,225,255,.72), 0 0 10px rgba(56,225,255,.45);
+    box-shadow:inset 0 4px 9px rgba(0,0,0,.85), inset 0 -2px 3px rgba(255,255,255,.12),
+      0 0 0 2px rgba(56,225,255,.72);
     display:flex;align-items:center;justify-content:center}
   body.game-gomoku .socket{width:78%}
   .disc{width:94%;aspect-ratio:1;border-radius:50%;position:relative;transform:scale(0)}
   .disc.you{background:radial-gradient(circle at 34% 28%, var(--you-gloss), var(--you) 55%, var(--you-deep))}
   .disc.bot{background:radial-gradient(circle at 34% 28%, var(--bot-gloss), var(--bot) 55%, var(--bot-deep))}
-  .disc.you.placed{transform:scale(1);box-shadow:0 0 13px var(--you-glow),0 0 30px rgba(255,230,0,.4), inset 0 -5px 0 rgba(0,0,0,.18)}
-  .disc.bot.placed{transform:scale(1);box-shadow:0 0 13px var(--bot-glow),0 0 30px rgba(255,46,166,.4), inset 0 -5px 0 rgba(0,0,0,.18)}
+  .disc.you.placed{transform:scale(1);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18), 0 2px 3px rgba(0,0,0,.5)}
+  .disc.bot.placed{transform:scale(1);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18), 0 2px 3px rgba(0,0,0,.5)}
   .disc.placed::after{content:"";position:absolute;inset:17%;border-radius:50%;
     border:2px solid rgba(0,0,0,.2);box-shadow:inset 0 2px 3px rgba(255,255,255,.4)}
   .disc.last::before{content:"";position:absolute;left:50%;top:50%;width:16%;aspect-ratio:1;border-radius:50%;
     transform:translate(-50%,-50%);background:rgba(4,10,18,.65);z-index:1;
     box-shadow:0 0 0 2px rgba(255,255,255,.75)}
-  .disc.win{animation:winpulse .65s ease-in-out infinite alternate}
+  .disc.win{box-shadow:0 0 0 3px #fff,0 0 18px rgba(255,255,255,.85);
+    animation:winpulse .4s steps(2,end) infinite alternate}
   @keyframes winpulse{
-    from{filter:brightness(1);box-shadow:0 0 0 3px rgba(255,255,255,0),0 0 12px rgba(255,255,255,.25)}
+    from{filter:brightness(1.12);box-shadow:0 0 0 3px #fff,0 0 14px rgba(255,255,255,.65)}
     to{filter:brightness(1.3);box-shadow:0 0 0 4px rgba(255,255,255,.95),0 0 26px rgba(255,255,255,.75)}}
-  .disc.flip{animation:flipdisc .45s ease-in-out}
+  .disc.flip{animation:flipdisc .28s steps(5,end)}
   @keyframes flipdisc{0%{transform:scaleX(1)}50%{transform:scaleX(.08);filter:brightness(1.7)}100%{transform:scaleX(1)}}
   .legal-dot{position:absolute;left:50%;top:50%;width:22%;aspect-ratio:1;border-radius:50%;
     transform:translate(-50%,-50%);background:rgba(56,225,255,.55);
-    box-shadow:0 0 10px rgba(56,225,255,.9), inset 0 0 0 2px rgba(165,243,255,.8);
+    box-shadow:inset 0 0 0 2px rgba(165,243,255,.8);
     pointer-events:none;display:none;z-index:2}
-  .legal-dot.show{display:block;animation:legalpulse .9s ease-in-out infinite alternate}
+  .legal-dot.show{display:block;animation:legalpulse .4s steps(2,end) infinite alternate}
   @keyframes legalpulse{from{opacity:.45}to{opacity:1}}
   .falling{position:absolute;border-radius:50%;pointer-events:none;z-index:3}
-  .falling.you{background:radial-gradient(circle at 34% 28%, var(--you-gloss), var(--you) 55%, var(--you-deep));box-shadow:0 0 16px var(--you-glow), inset 0 -5px 0 rgba(0,0,0,.18)}
-  .falling.bot{background:radial-gradient(circle at 34% 28%, var(--bot-gloss), var(--bot) 55%, var(--bot-deep));box-shadow:0 0 16px var(--bot-glow), inset 0 -5px 0 rgba(0,0,0,.18)}
+  .falling.you{background:radial-gradient(circle at 34% 28%, var(--you-gloss), var(--you) 55%, var(--you-deep));box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)}
+  .falling.bot{background:radial-gradient(circle at 34% 28%, var(--bot-gloss), var(--bot) 55%, var(--bot-deep));box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)}
   .falling::after{content:"";position:absolute;inset:17%;border-radius:50%;border:2px solid rgba(0,0,0,.2)}
   .col-btns,.cell-btns{position:absolute;left:0;right:0;top:0;bottom:0;z-index:4;display:grid}
   .col-btns{display:none}
@@ -268,113 +287,112 @@
     content:"";position:absolute;left:50%;top:50%;width:74%;aspect-ratio:1;
     transform:translate(-50%,-50%);border-radius:50%;
     background:radial-gradient(circle at 34% 28%, var(--you-gloss), var(--you) 58%, var(--you-deep));
-    opacity:.45;box-shadow:0 0 16px var(--you-glow);pointer-events:none}
+    opacity:.45;pointer-events:none}
   .cell-btns button.hinted::before{
     content:"";position:absolute;left:50%;top:50%;width:88%;aspect-ratio:1;
     transform:translate(-50%,-50%);border-radius:50%;border:3px solid #fff;
-    box-shadow:0 0 14px rgba(56,225,255,.95), inset 0 0 10px rgba(56,225,255,.6);
-    animation:hintpulse .7s ease-in-out infinite alternate;pointer-events:none;z-index:1}
+    box-shadow:inset 0 0 0 2px rgba(56,225,255,.65);
+    animation:hintpulse .36s steps(3,end) infinite alternate;pointer-events:none;z-index:1}
   @keyframes hintpulse{from{transform:translate(-50%,-50%) scale(.94);opacity:.75}
     to{transform:translate(-50%,-50%) scale(1.03);opacity:1}}
 
   /* compass roulette */
   .roulette{position:absolute;inset:0;z-index:8;border-radius:10px;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;
-    background:rgba(2,6,12,.82);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
-    opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s;
+    background:rgba(2,6,12,.88);
+    opacity:0;visibility:hidden;transition:opacity .12s steps(3,end),visibility .12s;
     padding:16px;text-align:center;pointer-events:none}
   .roulette.show{opacity:1;visibility:visible}
   .roulette .cap{font-family:var(--mono);color:var(--cyan-soft);letter-spacing:.24em;
-    font-size:14px;text-shadow:0 0 10px rgba(56,225,255,.9);text-transform:uppercase}
+    font-size:14px;text-transform:uppercase}
   .roulette .cap b{font-family:"DotGothic16",monospace;font-weight:400;letter-spacing:.14em}
   .wheel-wrap{position:relative;width:min(68vw,300px);aspect-ratio:1}
   .wheel-wrap::before{content:"";position:absolute;inset:-16px;border-radius:50%;
     background:repeating-conic-gradient(from -1deg, rgba(165,243,255,.95) 0deg 1.6deg, transparent 1.6deg 10deg);
     -webkit-mask:radial-gradient(closest-side, transparent 88%, #000 89%);
-    mask:radial-gradient(closest-side, transparent 88%, #000 89%);
-    filter:drop-shadow(0 0 5px rgba(56,225,255,.7))}
+    mask:radial-gradient(closest-side, transparent 88%, #000 89%)}
   .wheel-wrap::after{content:"";position:absolute;inset:-22px;border-radius:50%;
-    border:1px solid rgba(56,225,255,.45);box-shadow:inset 0 0 24px rgba(56,225,255,.14)}
+    border:1px solid rgba(56,225,255,.45)}
   .cardinal{position:absolute;z-index:2;font-family:var(--mono);font-size:14px;color:var(--cyan-soft);
-    text-shadow:0 0 8px rgba(56,225,255,.9);transform:translate(-50%,-50%)}
-  .cardinal.n{left:50%;top:-30px;color:var(--bot);text-shadow:0 0 9px var(--bot-glow)}
+    transform:translate(-50%,-50%)}
+  .cardinal.n{left:50%;top:-30px;color:var(--bot);}
   .cardinal.e{left:calc(100% + 30px);top:50%}
   .cardinal.s{left:50%;top:calc(100% + 30px)}
   .cardinal.w{left:-30px;top:50%}
   .pointer{position:absolute;left:50%;top:-13px;transform:translateX(-50%);z-index:3;width:0;height:0;
     border-left:13px solid transparent;border-right:13px solid transparent;
-    border-top:26px solid var(--amber);filter:drop-shadow(0 0 8px rgba(255,176,0,.9))}
+    border-top:26px solid var(--amber)}
   .wheel{position:absolute;inset:0;border-radius:50%;
     background:conic-gradient(from 0deg, var(--you) 0deg 180deg, var(--bot) 180deg 360deg);
     border:5px solid #2b3540;outline:2px solid var(--cyan);
-    box-shadow:0 0 22px rgba(56,225,255,.6),0 0 54px rgba(255,46,166,.28), inset 0 0 0 3px rgba(0,0,0,.16), inset 0 0 60px rgba(0,0,0,.35);
+    box-shadow:inset 0 0 0 3px rgba(0,0,0,.16), inset 0 0 60px rgba(0,0,0,.35), 0 6px 14px rgba(0,0,0,.55);
     will-change:transform}
   .wheel::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;
-    background:rgba(255,255,255,.92);box-shadow:0 0 8px rgba(255,255,255,.8)}
+    background:rgba(255,255,255,.92)}
   .wheel::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;
     background:rgba(255,255,255,.35)}
-  .wheel-label{position:absolute;top:50%;transform:translate(-50%,-50%);font-weight:900;
+  .wheel-label{position:absolute;top:50%;transform:translate(-50%,-50%);font-weight:400;
     font-size:clamp(19px,5.5vw,25px);letter-spacing:.06em;white-space:nowrap}
-  .wheel-label.you{left:75%;color:#241a00;text-shadow:0 1px 0 rgba(255,255,255,.5)}
-  .wheel-label.bot{left:25%;color:#fff;text-shadow:0 1px 6px rgba(120,0,70,.8)}
+  .wheel-label.you{left:75%;color:#241a00;}
+  .wheel-label.bot{left:25%;color:#fff;}
   .wheel-hub{position:absolute;left:50%;top:50%;width:21%;aspect-ratio:1;border-radius:50%;
     transform:translate(-50%,-50%);background:radial-gradient(circle at 38% 32%,#22303d,#04101e 72%);
     border:3px solid var(--cyan);
-    box-shadow:0 0 14px rgba(56,225,255,.7), inset 0 2px 4px rgba(255,255,255,.25);
+    box-shadow:inset 0 2px 4px rgba(255,255,255,.25);
     display:flex;align-items:center;justify-content:center;
     font-family:"DotGothic16",monospace;font-size:clamp(18px,5vw,24px);color:var(--cyan-soft)}
-  .roulette .result{min-height:40px;font-size:clamp(23px,6.5vw,31px);font-weight:900;color:#fff;
-    text-shadow:0 0 14px rgba(56,225,255,.65);letter-spacing:.04em}
+  .roulette .result{min-height:40px;font-size:clamp(23px,6.5vw,31px);font-weight:400;color:#fff;
+    letter-spacing:.04em}
   .roulette .result .dot{display:inline-block;width:.72em;height:.72em;border-radius:50%;
     margin-right:.35em;vertical-align:-.05em}
-  .roulette .result .dot.you{background:var(--you);box-shadow:0 0 12px var(--you-glow)}
-  .roulette .result .dot.bot{background:var(--bot);box-shadow:0 0 12px var(--bot-glow)}
+  .roulette .result .dot.you{background:var(--you)}
+  .roulette .result .dot.bot{background:var(--bot)}
   .col-nums{display:grid;margin:6px 0 2px;
     font-family:var(--mono);color:var(--cyan-dim);font-size:13px;text-align:center}
   .col-nums span{border-top:1px solid rgba(56,225,255,.35);padding-top:3px;position:relative}
   .col-nums span::before{content:"";position:absolute;left:50%;top:-1px;width:1px;height:5px;background:var(--cyan-dim)}
-  .col-nums span.hinted{color:var(--you);text-shadow:0 0 9px var(--you-glow)}
+  .col-nums span.hinted{color:var(--you);}
 
   /* cockpit controls */
   .controls{padding:16px 16px 14px;margin-top:12px;display:grid;gap:13px}
   .ctl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-  .ctl-label{font-weight:900;font-size:14px;min-width:76px;line-height:1.25}
+  .ctl-label{font-weight:400;font-size:14px;min-width:76px;line-height:1.25}
   .ctl-label small{display:block;font-family:var(--mono);font-weight:400;font-size:9px;
     letter-spacing:.22em;color:var(--cyan-dim);text-transform:uppercase}
   .seg{display:flex;background:#05090f;border:1px solid #333f4c;border-radius:6px;
     padding:3px;gap:3px;flex:1;min-width:220px;
     box-shadow:inset 0 2px 8px rgba(0,0,0,.8)}
   .seg button{flex:1;border:1px solid #2b3540;background:linear-gradient(180deg,#202933,#121922);
-    color:var(--muted);white-space:nowrap;font-weight:900;font-size:15px;border-radius:4px;
+    color:var(--muted);white-space:nowrap;font-weight:400;font-size:15px;border-radius:4px;
     padding:8px 4px;min-height:42px;position:relative;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.1), 0 2px 0 #05080c}
   .seg button::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;
     background:#31404e;margin-right:7px;vertical-align:2px;box-shadow:inset 0 1px 2px rgba(0,0,0,.8)}
   .seg button:active{transform:translateY(1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 0 #05080c}
   .seg button[aria-pressed="true"]{background:linear-gradient(180deg,#8ff0ff,var(--cyan) 55%,#0e9fc4);
-    color:#03222e;border-color:var(--cyan);box-shadow:0 0 14px rgba(56,225,255,.7), inset 0 1px 0 #fff}
-  .seg button[aria-pressed="true"]::before{background:#03222e;box-shadow:0 0 7px rgba(3,34,46,.9)}
+    color:#03222e;border-color:var(--cyan);box-shadow:inset 0 1px 0 #fff, 0 2px 0 #05080c}
+  .seg button[aria-pressed="true"]::before{background:#03222e}
   #gameSeg button{font-size:14px}
   #timerSeg button[data-timer="on"][aria-pressed="true"]{background:linear-gradient(180deg,#ffc2e4,var(--bot) 55%,#b80072);
-    color:#fff;border-color:var(--bot);box-shadow:0 0 14px var(--bot-glow), inset 0 1px 0 #fff}
-  #timerSeg button[data-timer="on"][aria-pressed="true"]::before{background:#fff;box-shadow:0 0 7px #fff}
+    color:#fff;border-color:var(--bot);box-shadow:inset 0 1px 0 #fff, 0 2px 0 #05080c}
+  #timerSeg button[data-timer="on"][aria-pressed="true"]::before{background:#fff}
   .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
   .actions button{border:1px solid #3a4654;background:linear-gradient(180deg,#232d37,#121922);
-    color:var(--ink);font-weight:900;font-size:15px;border-radius:6px;padding:10px 4px;min-height:50px;
+    color:var(--ink);font-weight:400;font-size:15px;border-radius:6px;padding:10px 4px;min-height:50px;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 3px 0 #05080c, 0 5px 10px rgba(0,0,0,.45)}
   .actions button::before{content:"";display:block;width:8px;height:8px;border-radius:50%;
-    background:var(--cyan);margin:0 auto 4px;box-shadow:0 0 8px rgba(56,225,255,.9)}
+    background:var(--cyan);margin:0 auto 4px}
   .actions button:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 1px 0 #05080c}
   .actions button:disabled{opacity:.42;cursor:default;transform:none}
   .actions button:disabled::before{background:#31404e;box-shadow:none}
   .actions button.primary{background:linear-gradient(180deg,#fff3a0,var(--you) 55%,#c9a400);
-    border-color:var(--you);color:#241a00;box-shadow:0 0 16px rgba(255,230,0,.5), inset 0 1px 0 #fff, 0 3px 0 #6e5600}
+    border-color:var(--you);color:#241a00;box-shadow:inset 0 1px 0 #fff, 0 3px 0 #6e5600}
   .actions button.primary::before{background:#241a00;box-shadow:none}
   .moves{font-family:var(--mono);color:var(--muted);font-size:13px;text-align:left;
     margin:12px 0 0;min-height:20px;word-break:break-all;line-height:1.6;
     background:#020a12;border:1px solid rgba(56,225,255,.28);border-radius:5px;padding:8px 12px;
-    box-shadow:inset 0 0 16px rgba(56,225,255,.1)}
-  .moves b{color:var(--cyan-soft);font-weight:400;text-shadow:0 0 8px rgba(56,225,255,.5)}
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.8)}
+  .moves b{color:var(--cyan-soft);font-weight:400;}
   .help{color:var(--muted);font-size:13px;line-height:1.7;margin:10px 2px 0;text-align:center}
   .help b{color:var(--ink)}
   @media (max-width:430px){
@@ -392,17 +410,13 @@
   }
   @media (prefers-reduced-motion: reduce){
     .disc.win,.hint-arrow.show,.status .thinking i,.cell-btns button.hinted::before,
-    .legal-dot.show,.timer.warn,.rate.flash .rate-track,
+    .legal-dot.show,.timer.warn,.rate.flash .rate-track,.disc.flip,
     body:has(.status.is-thinking) .lamp-bot,body:has(#timer.warn) .lamp-warn{animation:none}
-    .ghost,.col-hl,.rate-you,.rate-bot{transition:none}
+    .ghost,.col-hl,.rate-you,.rate-bot,.pos-you,.pos-bot,.pos-needle{transition:none}
   }
 
-  /* Toa-Heavy-Industries-like angular kanji: heavy straight gothic, tight, stretched */
-  .lamp .jp,.ctl-label,.seg button,.actions button,.status,.side .name,
-  .rate-label,.rate-ends,.draws,.help b,.wheel-label,.roulette .result{
-    font-family:var(--industrial);font-weight:900;letter-spacing:.01em}
-  .ctl-label,.lamp .jp,.rate-label{transform:scaleY(1.12);transform-origin:left center}
-  .lamp .jp{transform-origin:center}
+  /* dot font for every character: kanji, kana, latin, digits */
+  body,button{font-family:"DotGothic16",monospace}
   .seg button,.actions button{letter-spacing:0}
 </style>
 </head>
@@ -449,7 +463,7 @@
     </div>
     <div class="rate" id="rate">
       <div class="rate-head">
-        <span class="rate-label">勝率<small>WIN RATE</small></span>
+        <span class="rate-label">戦績勝率<small>RECORD</small></span>
         <span class="rate-pct empty" id="ratePct">--%</span>
         <span class="rate-detail" id="rateDetail">まだ対局なし</span>
       </div>
@@ -472,6 +486,24 @@
     <span id="statusText">あなたの番</span>
     <span class="thinking" aria-hidden="true"><i></i><i></i><i></i></span>
   </div>
+
+  <section class="position" id="position" aria-label="形勢メーター">
+    <div class="pos-head">
+      <span class="pos-label">形勢<small>POSITION</small></span>
+      <span class="pos-pct you" id="posPctYou">50%</span>
+      <span class="pos-verdict" id="posVerdict">互角</span>
+      <span class="pos-pct bot" id="posPctBot">50%</span>
+    </div>
+    <div class="pos-track" id="posTrack" role="img" aria-label="形勢 あなたが勝つ確率50パーセント、互角">
+      <div class="pos-you" id="posYou"></div>
+      <div class="pos-bot" id="posBot"></div>
+      <div class="pos-mid" aria-hidden="true"></div>
+      <div class="pos-needle" id="posNeedle" aria-hidden="true"></div>
+    </div>
+    <div class="pos-ends" aria-hidden="true">
+      <span class="you">あなたが勝つ確率（推定）</span><span class="mid">50</span><span class="bot">BOT</span>
+    </div>
+  </section>
 
   <div class="timer idle" id="timer" aria-label="制限時間">
     <span class="t-label">TIMER 5.0</span>
@@ -578,6 +610,7 @@
   };
   var soundOn = true, audioCtx = null, gameGen = 0;
   var rateShown = null, rateAnimId = null, lastRateKey = "";
+  var meterShown = null, meterAnimId = null, lastMeterKey = "";
   var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   var $ = function(id){ return document.getElementById(id); };
@@ -1062,6 +1095,18 @@
     render();
   }
 
+  /* discrete, jerky number counting (retro frame steps, ~35ms per step) */
+  function steppedCount(from, to, apply){
+    if (reducedMotion || from === to){ apply(to); return null; }
+    var cur = from, step = Math.max(1, Math.ceil(Math.abs(to - from) / 6));
+    var id = setInterval(function(){
+      cur += to > cur ? Math.min(step, to - cur) : -Math.min(step, cur - to);
+      apply(cur);
+      if (cur === to) clearInterval(id);
+    }, 35);
+    return id;
+  }
+
   /* ---------- win-rate meter: wins / (wins + losses), draws shown apart ---------- */
   function updateRate(sc){
     var key = game + ":" + sc.you + "," + sc.bot + "," + sc.draw;
@@ -1075,8 +1120,8 @@
       ? sc.you + "勝 " + sc.bot + "敗・引分" + sc.draw
       : "まだ対局なし";
     $("rateTrack").setAttribute("aria-label", pct === null
-      ? "勝率 まだ決着した対局なし、引き分け" + sc.draw
-      : "あなたの勝率 " + pct + "パーセント、" + sc.you + "勝" + sc.bot +
+      ? "戦績勝率 まだ決着した対局なし、引き分け" + sc.draw
+      : "あなたの戦績勝率 " + pct + "パーセント、" + sc.you + "勝" + sc.bot +
         "敗、引き分け" + sc.draw + "は含まない");
     // bar widths use the exact fraction; the number is rounded
     $("rateYou").style.width = decisive ? (sc.you / decisive * 100) + "%" : "0%";
@@ -1088,21 +1133,102 @@
       void rateEl.offsetWidth;
       rateEl.classList.add("flash");
     }
-    if (rateAnimId){ cancelAnimationFrame(rateAnimId); rateAnimId = null; }
+    if (rateAnimId){ clearInterval(rateAnimId); rateAnimId = null; }
     if (pct === null){ pctEl.textContent = "--%"; rateShown = null; return; }
-    if (reducedMotion || rateShown === pct){
-      pctEl.textContent = pct + "%"; rateShown = pct; return;
+    rateAnimId = steppedCount(rateShown === null ? 0 : rateShown, pct, function(v){
+      rateShown = v; pctEl.textContent = v + "%";
+    });
+  }
+
+
+  /* ---------- position meter: estimated chance YOU win this game ----------
+     Gomoku: 5-cell window evaluation + winning-cell threat checks.
+     Connect / Othello: the same minimax the BOT uses, from your side,
+     with the side to move taken into account. Terminal = 100 / 0 / 50. */
+  function probFromEval(score, scale){
+    var p = 100 / (1 + Math.exp(-score / scale));
+    return Math.max(1, Math.min(99, Math.round(p)));
+  }
+  function gomokuWinProb(){
+    var W = [0, 4, 30, 170, 1500, 100000];
+    var dirs = [[0,1],[1,0],[1,1],[1,-1]], score = 0;
+    var winCells = { 1:{}, 2:{} };
+    for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++)
+      for (var d = 0; d < 4; d++){
+        var er = r + dirs[d][0] * 4, ec = c + dirs[d][1] * 4;
+        if (er < 0 || er >= ROWS || ec < 0 || ec >= COLS) continue;
+        var you = 0, bot = 0, emptyAt = null;
+        for (var k = 0; k < 5; k++){
+          var rr = r + dirs[d][0] * k, cc = c + dirs[d][1] * k, v = board[rr][cc];
+          if (v === YOU) you++; else if (v === BOT) bot++; else emptyAt = rr + "," + cc;
+        }
+        if (you && bot) continue;
+        if (you){ score += W[you]; if (you === 4) winCells[YOU][emptyAt] = true; }
+        if (bot){ score -= W[bot]; if (bot === 4) winCells[BOT][emptyAt] = true; }
+      }
+    var youWins = Object.keys(winCells[YOU]).length;
+    var botWins = Object.keys(winCells[BOT]).length;
+    if (turn === YOU && youWins) return 99;          // completes five now
+    if (turn === BOT && botWins) return 1;
+    if (turn === BOT && youWins >= 2) return 97;     // two cells, one block
+    if (turn === YOU && botWins >= 2) return 3;
+    score += turn === YOU ? 30 : -30;                // tempo
+    var comp = (score < 0 ? -1 : 1) * 520 * Math.log(1 + Math.abs(score) / 520);
+    var p = probFromEval(comp, 520);
+    if (youWins === 1 && turn === BOT) p = Math.min(p, 84); // single four gets blocked
+    if (botWins === 1 && turn === YOU) p = Math.max(p, 16);
+    return p;
+  }
+  function computeWinProb(){
+    if (gameOver) return winner === YOU ? 100 : winner === BOT ? 0 : 50;
+    if (!turn) return 50;
+    if (game === "gomoku") return gomokuWinProb();
+    if (game === "connect"){
+      var cs = minimaxConnect(cloneBoard(board), heights.slice(), 6,
+        -Infinity, Infinity, turn, YOU, -1, -1, 0);
+      if (cs >= 500000) return 99;
+      if (cs <= -500000) return 1;
+      return probFromEval(cs + (turn === YOU ? 6 : -6), 320);
     }
-    var from = rateShown === null ? 0 : rateShown, start = null;
-    var step = function(ts){
-      if (start === null) start = ts;
-      var t = Math.min(1, (ts - start) / 600);
-      var eased = 1 - Math.pow(1 - t, 3);
-      rateShown = Math.round(from + (pct - from) * eased);
-      pctEl.textContent = rateShown + "%";
-      rateAnimId = t < 1 ? requestAnimationFrame(step) : null;
-    };
-    rateAnimId = requestAnimationFrame(step);
+    var empties = 0;
+    for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) if (!board[r][c]) empties++;
+    var os = minimaxOthello(cloneBoard(board), empties <= 8 ? empties : 4,
+      -Infinity, Infinity, turn, YOU);
+    if (os >= 50000) return 99;
+    if (os <= -50000) return 1;
+    return probFromEval(os + (turn === YOU ? 4 : -4), 220);
+  }
+  function verdictFor(p){
+    if (gameOver) return winner === 0 ? "引き分け" : "決着";
+    if (p >= 90) return "あなた勝勢";
+    if (p >= 70) return "あなた大優勢";
+    if (p >= 58) return "あなた優勢";
+    if (p >= 54) return "あなたやや優勢";
+    if (p > 46) return "互角";
+    if (p > 42) return "BOTやや優勢";
+    if (p > 30) return "BOT優勢";
+    if (p > 10) return "BOT大優勢";
+    return "BOT勝勢";
+  }
+  function updatePosition(){
+    var key = game + "|" + turn + "|" + gameOver + "|" + winner + "|" +
+      board.map(function(r){ return r.join(""); }).join("/");
+    if (key === lastMeterKey) return;
+    lastMeterKey = key;
+    var p = computeWinProb(), verdict = verdictFor(p);
+    $("posVerdict").textContent = verdict;
+    $("posTrack").setAttribute("aria-label",
+      "形勢 あなたが勝つ確率" + p + "パーセント、BOTが勝つ確率" + (100 - p) +
+      "パーセント、" + verdict);
+    $("posYou").style.width = p + "%";
+    $("posBot").style.width = (100 - p) + "%";
+    $("posNeedle").style.left = p + "%";
+    if (meterAnimId){ clearInterval(meterAnimId); meterAnimId = null; }
+    meterAnimId = steppedCount(meterShown === null ? 50 : meterShown, p, function(v){
+      meterShown = v;
+      $("posPctYou").textContent = v + "%";
+      $("posPctBot").textContent = (100 - v) + "%";
+    });
   }
 
   /* ---------- rendering ---------- */
@@ -1140,6 +1266,7 @@
     $("scoreBot").textContent = sc.bot;
     $("scoreDraw").textContent = sc.draw;
     updateRate(sc);
+    if (!busy) updatePosition();
     var counts = discCounts(board);
     $("countYou").textContent = "●" + counts.you;
     $("countBot").textContent = "●" + counts.bot;
@@ -1195,6 +1322,13 @@
       var botMoves = othelloLegal(board, BOT).length;
       if (!youMoves && !botMoves){
         gameOver = true; stopTimer();
+        winSet = null;
+        if (counts.you !== counts.bot){
+          var winWho = counts.you > counts.bot ? YOU : BOT;
+          winSet = {};
+          for (var wr = 0; wr < 8; wr++) for (var wc = 0; wc < 8; wc++)
+            if (board[wr][wc] === winWho) winSet[wr + "," + wc] = true;
+        }
         if (counts.you > counts.bot){
           winner = YOU; scores[game].you++;
           setStatus("勝ち。" + counts.you + " 対 " + counts.bot + "。"); sndWin();
@@ -1222,7 +1356,7 @@
           busy = false;
           if (turn === BOT){ render(); scheduleBot(); }
           else { setStatus("あなたの番"); render(); startTimer(); }
-        }, 1100);
+        }, 700);
         return;
       }
       turn = next;
@@ -1266,7 +1400,7 @@
         board[row][col] = who;
         flips.forEach(function(p, i){
           board[p[0]][p[1]] = who;
-          flipMap[p[0] + "," + p[1]] = i * 60;
+          flipMap[p[0] + "," + p[1]] = i * 35;
         });
         sndPlace(who);
         if (flips.length) sndFlip(flips.length);
@@ -1278,7 +1412,7 @@
       history.push({ row: row, col: col, who: who, snap: snap });
       render();
       var wait = game === "othello" && flips.length && !reducedMotion
-        ? 320 + flips.length * 60 : 0;
+        ? 190 + flips.length * 35 : 0;
       setTimeout(function(){
         if (gen !== gameGen) return;
         flipMap = {};
@@ -1304,14 +1438,14 @@
         { transform: "translateY(" + dist + "px)", offset: 0.82 },
         { transform: "translateY(" + (dist - 7) + "px)", offset: 0.91 },
         { transform: "translateY(" + dist + "px)", offset: 1 }
-      ], { duration: 170 + row * 55, easing: "cubic-bezier(.45,.02,.85,.55)" });
+      ], { duration: 110 + row * 32, easing: "steps(8,end)" });
     } else {
       el.style.top = (row * cellH + (cellH - size) / 2) + "px";
       anim = el.animate([
         { transform: "scale(.3)", opacity: .35, offset: 0 },
         { transform: "scale(1.14)", opacity: 1, offset: .68 },
         { transform: "scale(1)", opacity: 1, offset: 1 }
-      ], { duration: 240, easing: "cubic-bezier(.2,.8,.3,1)" });
+      ], { duration: 150, easing: "steps(4,end)" });
     }
     anim.onfinish = function(){ el.remove(); commit(); };
   }
@@ -1344,7 +1478,7 @@
       if (gen !== gameGen || gameOver || turn !== BOT || busy) return;
       var move = chooseBotMove();
       if (move) place(move, BOT);
-    }, 420 + Math.random() * 380);
+    }, 230 + Math.random() * 190);
   }
 
   function beginPlay(who){
@@ -1373,13 +1507,28 @@
     var base = wheelRotation - (wheelRotation % 360);
     var target = base + 360 * 5 + targetMod;
     if (target <= wheelRotation + 360 * 4) target += 360;
+    var fromRot = wheelRotation;
     wheelRotation = target;
-    var dur = reducedMotion ? 0 : 2700;
-    wheel.style.transition = dur ? "transform " + dur + "ms cubic-bezier(.12,.72,.06,1)" : "none";
-    void wheel.offsetWidth;
-    wheel.style.transform = "rotate(" + target + "deg)";
+    var dur = reducedMotion ? 0 : 1500;
+    wheel.style.transition = "none";
+    if (dur){
+      var t0 = null, lastQ = null;
+      var stepWheel = function(ts){
+        if (gen !== gameGen) return;
+        if (t0 === null) t0 = ts;
+        var t = Math.min(1, (ts - t0) / dur);
+        var eased = 1 - Math.pow(1 - t, 3);
+        var ang = fromRot + (target - fromRot) * eased;
+        var q = t >= 1 ? target : Math.round(ang / 6) * 6;
+        if (q !== lastQ){ lastQ = q; wheel.style.transform = "rotate(" + q + "deg)"; }
+        if (t < 1) requestAnimationFrame(stepWheel);
+      };
+      requestAnimationFrame(stepWheel);
+    } else {
+      wheel.style.transform = "rotate(" + target + "deg)";
+    }
     if (dur && soundOn && audioCtx){
-      var ticks = 26;
+      var ticks = 22;
       for (var i = 0; i < ticks; i++){
         (function(i){
           var t = dur * (1 - Math.pow(1 - i / ticks, 2.2));
@@ -1399,7 +1548,7 @@
         overlay.classList.remove("show");
         overlay.setAttribute("aria-hidden", "true");
         beginPlay(resultWho);
-      }, reducedMotion ? 500 : 1050);
+      }, reducedMotion ? 500 : 650);
     }, dur + 60);
   }
 
@@ -1412,19 +1561,20 @@
     $("spec").textContent = g.spec;
     $("wheelHub").textContent = g.hub;
     var timerNote = timerOn ? "<br /><b>制限時間5秒</b>：あなたの手番だけ計測、時間切れで負け。" : "";
+    var posNote = "<br /><b>形勢メーター</b>は盤面評価から推定した、この対局であなたが勝つ確率。";
     if (game === "gomoku"){
       $("help").innerHTML =
         "先攻は<b>ルーレット</b>で五分五分。<b>ZERO GRAVITY</b>は重力なし、9×9の空きマスを直接タップして置く。縦・横・斜め、どれかで<b>5つ並べたら勝ち</b>。<br />" +
-        "キーボードは <b>← ↑ ↓ →</b> でマス選び、<b>Enter</b> で置く。手順は <b>列-段</b>（段は下から数える）。" + timerNote;
+        "キーボードは <b>← ↑ ↓ →</b> でマス選び、<b>Enter</b> で置く。手順は <b>列-段</b>（段は下から数える）。" + posNote + timerNote;
     } else if (game === "connect"){
       $("help").innerHTML =
         "先攻は<b>ルーレット</b>で五分五分。<b>GRAVITY</b>は列をタップ（クリック）で落として積み上げる。縦・横・斜め、どれかで<b>4つ並べたら勝ち</b>。<br />" +
-        "キーボードは <b>← →</b> で列選び、<b>Enter</b> で落とす。<b>1〜7</b> キーで直接その列へ。" + timerNote;
+        "キーボードは <b>← →</b> で列選び、<b>Enter</b> で落とす。<b>1〜7</b> キーで直接その列へ。" + posNote + timerNote;
     } else {
       $("help").innerHTML =
         "先攻は<b>ルーレット</b>で五分五分。先手がオセロの黒の役（色は<b>黄色＝あなた／ピンク＝BOT</b>のまま、先手バッジで表示）。" +
         "相手の駒を挟めるマス（<b>水色の点</b>）にだけ置けて、挟んだ駒は全部ひっくり返る。置ける場所がなければ<b>パス</b>、両者置けなくなったら駒の多い方が勝ち。<br />" +
-        "キーボードは <b>← ↑ ↓ →</b> でマス選び、<b>Enter</b> で置く。" + timerNote;
+        "キーボードは <b>← ↑ ↓ →</b> でマス選び、<b>Enter</b> で置く。" + posNote + timerNote;
     }
   }
 

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>五目並べ</title>
+<title>四目並べ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet" />
@@ -422,10 +422,269 @@
   /* dot font for every character: kanji, kana, latin, digits */
   body,button{font-family:"DotGothic16",monospace}
   .seg button,.actions button{letter-spacing:0}
+
+  /* ===== page switcher + era pages (chess / shogi / xiangqi) =====
+     UI rules kept: DotGothic16 only, flat colour, no gradients, no emoji,
+     glow only at decision, segmented controls with dot lamps,
+     restart rail beside the board, stepped (dot) motion. */
+  .page{display:none}
+  .page.active{display:block}
+  body[data-page="chess"]{background:#170d0b;background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28"><path d="M14 2 L26 14 L14 26 L2 14 Z" fill="none" stroke="%23c9a227" stroke-opacity="0.13" stroke-width="2"/></svg>')}
+  body[data-page="shogi"]{background:#101426;background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><rect x="10" y="2" width="4" height="4" fill="%237d8fd4" fill-opacity="0.16"/><rect x="2" y="14" width="4" height="4" fill="%23c8553d" fill-opacity="0.14"/><rect x="18" y="14" width="4" height="4" fill="%23d9b45b" fill-opacity="0.14"/></svg>')}
+  body[data-page="xiangqi"]{background:#0e1512;background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26"><circle cx="6" cy="6" r="2" fill="%239db8a4" fill-opacity="0.18"/><circle cx="19" cy="19" r="2" fill="%239db8a4" fill-opacity="0.12"/></svg>')}
+
+  .pagenav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 12px}
+  .pagenav button{border:1px solid #333f4c;background:#10161e;color:#8fb4c4;border-radius:6px;
+    padding:7px 2px 6px;font-size:14px;line-height:1.25;min-height:52px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 3px 0 rgba(0,0,0,.55)}
+  .pagenav button small{display:block;font-size:9px;letter-spacing:.14em;color:#5f7c8c;margin-top:2px}
+  .pagenav button::before{content:"";display:block;width:7px;height:7px;border-radius:50%;
+    background:#31404e;margin:0 auto 4px}
+  .pagenav button[aria-pressed="true"]{background:var(--cyan);color:#03222e;border-color:var(--cyan);
+    box-shadow:inset 0 1px 0 #fff,0 3px 0 rgba(0,0,0,.55)}
+  .pagenav button[aria-pressed="true"] small{color:#0a4a5e}
+  .pagenav button[aria-pressed="true"]::before{background:#03222e}
+  body[data-page="chess"] .pagenav button{background:#241310;border-color:#6b4a1f;color:#d8c49a}
+  body[data-page="chess"] .pagenav button small{color:#9a7c4f}
+  body[data-page="chess"] .pagenav button::before{background:#4a2f16}
+  body[data-page="chess"] .pagenav button[aria-pressed="true"]{background:#c9a227;color:#2a1a00;border-color:#c9a227}
+  body[data-page="chess"] .pagenav button[aria-pressed="true"] small{color:#5e4300}
+  body[data-page="chess"] .pagenav button[aria-pressed="true"]::before{background:#2a1a00}
+  body[data-page="shogi"] .pagenav button{background:#1a2038;border-color:#46538a;color:#c3cbf0}
+  body[data-page="shogi"] .pagenav button small{color:#7d8fd4}
+  body[data-page="shogi"] .pagenav button::before{background:#2c3763}
+  body[data-page="shogi"] .pagenav button[aria-pressed="true"]{background:#c8553d;color:#fff4e8;border-color:#c8553d}
+  body[data-page="shogi"] .pagenav button[aria-pressed="true"] small{color:#ffd9c4}
+  body[data-page="shogi"] .pagenav button[aria-pressed="true"]::before{background:#fff4e8}
+  body[data-page="xiangqi"] .pagenav button{background:#16211b;border-color:#3d5a4a;color:#c9dccd}
+  body[data-page="xiangqi"] .pagenav button small{color:#7fa08c}
+  body[data-page="xiangqi"] .pagenav button::before{background:#274035}
+  body[data-page="xiangqi"] .pagenav button[aria-pressed="true"]{background:#9db8a4;color:#12241a;border-color:#9db8a4}
+  body[data-page="xiangqi"] .pagenav button[aria-pressed="true"] small{color:#2c4a38}
+  body[data-page="xiangqi"] .pagenav button[aria-pressed="true"]::before{background:#12241a}
+
+  /* era theme variables */
+  .era{--e-panel:#241310;--e-panel2:#1c0f0c;--e-ink:#f0e2c4;--e-muted:#b89a6a;
+    --e-line:#6b4a1f;--e-accent:#c9a227;--e-accent-ink:#2a1a00;--e-accent2:#8e2f35;
+    --e-accent2-ink:#ffe9d6;--e-well:#140a08;--e-lamp:#2c1a10;--e-lamp-ink:#8a6f45;
+    color:var(--e-ink)}
+  .era-shogi{--e-panel:#1a2038;--e-panel2:#141a30;--e-ink:#ece7d8;--e-muted:#9aa6d8;
+    --e-line:#46538a;--e-accent:#c8553d;--e-accent-ink:#fff4e8;--e-accent2:#d9b45b;
+    --e-accent2-ink:#2a1e00;--e-well:#0d1122;--e-lamp:#20294a;--e-lamp-ink:#7d8fd4}
+  .era-xiangqi{--e-panel:#16211b;--e-panel2:#111a15;--e-ink:#e8ecdc;--e-muted:#93b39e;
+    --e-line:#3d5a4a;--e-accent:#9db8a4;--e-accent-ink:#12241a;--e-accent2:#b03a2e;
+    --e-accent2-ink:#ffe9e2;--e-well:#0a120d;--e-lamp:#1d2c23;--e-lamp-ink:#7fa08c}
+
+  .era .sysbar{color:var(--e-muted);border-bottom-color:var(--e-line)}
+  .era .sysbar .pwr{color:var(--e-accent2)}
+  .era .pwr-dot{background:var(--e-accent2)}
+  .era h1{color:var(--e-ink)}
+  .era .plate{color:var(--e-muted)}
+  .era .spec-box{border-color:var(--e-line);background:var(--e-well)}
+  .era .spec{color:var(--e-accent)}
+  .era .era-sub{color:var(--e-muted);font-size:13px;margin:2px 0 0;letter-spacing:.08em}
+
+  .era .annunciator .lamp{background:var(--e-lamp);border-color:var(--e-line)}
+  .era .lamp .en{color:var(--e-lamp-ink)}
+  .era .lamp .jp{color:var(--e-muted)}
+  .era .lamp.lit-a{background:var(--e-accent);border-color:var(--e-accent);
+    box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 rgba(0,0,0,.25)}
+  .era .lamp.lit-a .en,.era .lamp.lit-a .jp{color:var(--e-accent-ink)}
+  .era .lamp.lit-b{background:var(--e-accent2);border-color:var(--e-accent2);
+    box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 rgba(0,0,0,.25)}
+  .era .lamp.lit-b .en,.era .lamp.lit-b .jp{color:var(--e-accent2-ink)}
+  .era .lamp.lit-warn{background:#c22e2e;border-color:#c22e2e;animation:lampblink .3s steps(2,start) infinite}
+  .era .lamp.lit-warn .en,.era .lamp.lit-warn .jp{color:#fff}
+  .era .lamp.lit-decision{background:var(--e-accent);border-color:#fff;
+    box-shadow:0 0 14px rgba(255,255,255,.55),inset 0 1px 0 #fff}
+  .era .lamp.lit-decision .en,.era .lamp.lit-decision .jp{color:var(--e-accent-ink)}
+
+  .era .score,.era .status,.era .position,.era .controls{background:var(--e-panel);
+    border:1px solid var(--e-line);border-radius:8px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 0 rgba(0,0,0,.55)}
+  .era .side{font-size:14px}
+  .era .side .num{font-size:22px;color:var(--e-ink);background:var(--e-well);border-color:var(--e-line)}
+  .era .draws{color:var(--e-muted)} .era .draws .num{color:var(--e-ink)}
+  .era .side.is-first .first-badge{display:none}
+  .era .side.active .name{color:var(--e-accent)}
+  .era .side.bot.active .name{color:var(--e-accent2)}
+  .era .mini-disc.you{background:var(--e-accent)}
+  .era .mini-disc.bot{background:var(--e-accent2)}
+  .era .rate{border-top-color:var(--e-line)}
+  .era .rate-label{color:var(--e-ink)} .era .rate-label small{color:var(--e-muted)}
+  .era .rate-pct{color:var(--e-accent)} .era .rate-pct.empty{color:var(--e-muted)}
+  .era .rate-detail{color:var(--e-muted)}
+  .era .rate-track,.era .pos-track{border-color:var(--e-line);background:var(--e-well)}
+  .era .rate-you,.era .pos-you{background:var(--e-accent)}
+  .era .rate-bot,.era .pos-bot{background:var(--e-accent2)}
+  .era .rate-scale{color:var(--e-muted)}
+  .era .rate-ends .you,.era .pos-ends .you{color:var(--e-accent)}
+  .era .rate-ends .bot,.era .pos-ends .bot{color:var(--e-accent2)}
+  .era .rate-ends .mid,.era .pos-ends .mid{color:var(--e-muted)}
+  .era .pos-label{color:var(--e-ink)} .era .pos-label small{color:var(--e-muted)}
+  .era .pos-pct.you{color:var(--e-accent)} .era .pos-pct.bot{color:var(--e-accent2)}
+  .era .pos-verdict{color:var(--e-ink);border-color:var(--e-line);background:var(--e-well)}
+  .era .status .msg-plate{color:var(--e-muted);border-color:var(--e-line)}
+  .era .status .thinking i{background:var(--e-accent2)}
+  .era .moves{background:var(--e-well);border-color:var(--e-line);color:var(--e-muted)}
+  .era .moves b{color:var(--e-ink)}
+  .era .help{color:var(--e-muted)} .era .help b{color:var(--e-ink)}
+  .era .ctl-label small{color:var(--e-muted)}
+  .era .seg{background:var(--e-well);border-color:var(--e-line)}
+  .era .seg button{background:var(--e-lamp);border-color:var(--e-line);color:var(--e-muted);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 0 rgba(0,0,0,.6)}
+  .era .seg button::before{background:var(--e-line)}
+  .era .seg button[aria-pressed="true"]{background:var(--e-accent);color:var(--e-accent-ink);border-color:var(--e-accent)}
+  .era .seg button[aria-pressed="true"]::before{background:var(--e-accent-ink)}
+  .era .actions{grid-template-columns:repeat(4,1fr)}
+  .era .actions button{background:var(--e-lamp);border-color:var(--e-line);color:var(--e-ink);
+    font-size:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 3px 0 rgba(0,0,0,.6)}
+  .era .actions button::before{background:var(--e-accent)}
+  .era .actions button:disabled::before{background:var(--e-line)}
+  .era.mode-2p .diff-row{display:none}
+  .era .restart-rail{background:var(--e-accent);border-color:var(--e-accent);color:var(--e-accent-ink)}
+  .era .restart-rail::before{background:var(--e-accent-ink)}
+
+  /* board stage */
+  .era .stage{background:var(--e-panel);border:1px solid var(--e-line);border-radius:10px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 0 rgba(0,0,0,.55)}
+  .era .mfd-head{color:var(--e-muted)}
+  .era .mfd-head .rec{color:var(--e-accent2)} .era .rec-dot{background:var(--e-accent2)}
+  .era .corner{border-color:var(--e-accent)}
+  .era-board{position:relative;border:2px solid var(--e-line);border-radius:4px;overflow:hidden}
+  .era-cells{display:grid}
+  .era-cell{position:relative;border:0;padding:0;min-height:0;border-radius:0;background:transparent;
+    display:flex;align-items:center;justify-content:center;aspect-ratio:1}
+  .era-cell:focus-visible{outline:none;box-shadow:inset 0 0 0 3px var(--e-accent);z-index:3}
+  .era-cell .coord{position:absolute;left:2px;bottom:0;font-size:9px;line-height:1.2;opacity:.75;pointer-events:none;z-index:2}
+  .era-cell .mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:26%;aspect-ratio:1;border-radius:50%;pointer-events:none;z-index:2;display:none}
+  .era-cell .mark.move{display:block;background:var(--e-accent);opacity:.85;
+    box-shadow:0 0 0 2px rgba(0,0,0,.35)}
+  .era-cell .mark.capture{display:block;width:92%;background:transparent;
+    border:3px solid var(--e-accent2);opacity:.95}
+  .era-cell.sel{box-shadow:inset 0 0 0 3px var(--e-accent);z-index:2}
+  .era-cell.last{box-shadow:inset 0 0 0 3px rgba(255,255,255,.55)}
+  .era-cell.hint-from{box-shadow:inset 0 0 0 3px #fff}
+  .era-cell.hint-to{box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 6px var(--e-accent2)}
+  .era-cell.check{box-shadow:inset 0 0 0 3px #c22e2e}
+  .era-cell.decision{box-shadow:inset 0 0 0 3px #fff,0 0 16px rgba(255,255,255,.8);z-index:2}
+  .era-piece{pointer-events:none;z-index:1;display:flex;align-items:center;justify-content:center;
+    line-height:1;user-select:none}
+  .era-piece svg{display:block;width:88%;height:auto;image-rendering:pixelated}
+
+  /* chess board: manuscript squares, lapis + gold frame */
+  .era-chess .era-board{border-color:#c9a227;box-shadow:inset 0 0 0 3px #2a1a3e}
+  .era-chess .era-cell.light{background:#e6d3a3}
+  .era-chess .era-cell.dark{background:#7a3b2e}
+  .era-chess .era-cell .coord{color:#5e4300}
+  .era-chess .era-cell.dark .coord{color:#e6d3a3}
+  .era-chess .era-piece{width:100%}
+
+  /* shogi board: kaya wood, ink grid */
+  .era-shogi .era-board{background:#dcb26a;border-color:#8a5a2b}
+  .era-shogi .era-cell{box-shadow:inset -1px -1px 0 rgba(90,58,20,.75)}
+  .era-shogi .era-cell .coord{color:#7a4d16}
+  .shogi-piece{width:86%;height:92%;background:#f2ddae;color:#2b1c08;
+    clip-path:polygon(50% 0,92% 18%,100% 100%,0 100%,8% 18%);
+    font-size:clamp(15px,4.6vw,24px);padding-top:12%}
+  .shogi-piece.two{font-size:clamp(10px,3.2vw,16px);writing-mode:vertical-rl;padding-top:8%}
+  .shogi-piece.promoted{color:#b03a2e}
+  .shogi-piece.flipped{transform:rotate(180deg)}
+  .hand-tray{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:46px;
+    padding:5px 8px;margin:6px 0;border:1px solid var(--e-line);border-radius:6px;background:var(--e-panel2)}
+  .hand-tray .tray-label{font-size:12px;color:var(--e-muted);letter-spacing:.1em;flex:none}
+  .hand-tray .tray-empty{font-size:12px;color:var(--e-muted)}
+  .hand-piece{position:relative;width:38px;height:42px;min-height:0;padding:0;border:0;background:transparent}
+  .hand-piece .shogi-piece{width:100%;height:100%;font-size:18px;padding-top:16%}
+  .hand-piece .cnt{position:absolute;right:-3px;bottom:-3px;background:var(--e-accent);color:var(--e-accent-ink);
+    font-size:11px;border-radius:2px;padding:0 4px;line-height:1.4;z-index:2}
+  .hand-piece.sel{box-shadow:0 0 0 3px var(--e-accent);border-radius:3px}
+  .hand-piece:disabled{opacity:.75;cursor:default}
+
+  /* xiangqi board: paper + ink intersections */
+  .era-xiangqi .era-board{background:#e9e2cb;border-color:#3d5a4a}
+  .era-xiangqi .era-cell::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;
+    margin-top:-1px;background:#4a4232}
+  .era-xiangqi .era-cell::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;
+    margin-left:-1px;background:#4a4232}
+  .era-xiangqi .era-cell.edge-l::before{left:50%}
+  .era-xiangqi .era-cell.edge-r::before{right:50%}
+  .era-xiangqi .era-cell.edge-t::after{top:50%}
+  .era-xiangqi .era-cell.edge-b::after{bottom:50%}
+  .era-xiangqi .era-cell.river-top:not(.edge-l):not(.edge-r)::after{bottom:50%}
+  .era-xiangqi .era-cell.river-bot:not(.edge-l):not(.edge-r)::after{top:50%}
+  .era-xiangqi .era-cell .coord{color:#6a5f45}
+  .xq-river{position:absolute;left:0;right:0;top:40%;height:10%;display:flex;align-items:center;
+    justify-content:space-around;pointer-events:none;z-index:1;
+    color:#4a4232;font-size:clamp(16px,5vw,26px);letter-spacing:.5em}
+  .xq-palace{position:absolute;pointer-events:none;z-index:0}
+  .xq-piece{width:88%;aspect-ratio:1;border-radius:50%;background:#f4ecd4;
+    font-size:clamp(16px,5vw,27px);position:relative}
+  .xq-piece::after{content:"";position:absolute;inset:7%;border-radius:50%;border:2px solid currentColor}
+  .xq-piece.red{color:#b03a2e;box-shadow:inset 0 0 0 2px #b03a2e,0 2px 0 rgba(0,0,0,.35)}
+  .xq-piece.black{color:#22201c;box-shadow:inset 0 0 0 2px #22201c,0 2px 0 rgba(0,0,0,.35)}
+
+  .captured-row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 0;font-size:13px;color:var(--e-muted)}
+  .captured-row .cap-box{flex:1;min-width:140px;border:1px solid var(--e-line);border-radius:6px;
+    background:var(--e-panel2);padding:5px 8px;min-height:34px}
+  .captured-row .cap-box b{color:var(--e-ink);font-weight:400}
+  .captured-row .cap-pieces{letter-spacing:.12em;color:var(--e-ink)}
+
+  /* promotion picker + rules overlay */
+  .era-overlay{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.72);
+    display:none;align-items:center;justify-content:center;padding:14px}
+  .era-overlay.show{display:flex}
+  .era-sheet{width:min(560px,100%);max-height:88dvh;overflow:auto;border-radius:8px;padding:16px;
+    background:var(--e-panel,#11161c);color:var(--e-ink,#eafcff);
+    border:2px solid var(--e-line,#333f4c);box-shadow:0 6px 0 rgba(0,0,0,.6)}
+  .era-sheet h2{font-size:22px;font-weight:400;margin:0 0 4px}
+  .era-sheet h3{font-size:16px;font-weight:400;margin:16px 0 6px;color:var(--e-accent,#38e1ff)}
+  .era-sheet p,.era-sheet li{font-size:14px;line-height:1.75;color:var(--e-ink,#eafcff)}
+  .era-sheet ul{margin:4px 0;padding-left:1.3em}
+  .era-sheet .sheet-sub{color:var(--e-muted,#8fb4c4);font-size:12px;letter-spacing:.14em;margin:0}
+  .era-sheet .close-btn{width:100%;margin-top:16px;border:1px solid var(--e-accent,#38e1ff);
+    background:var(--e-accent,#38e1ff);color:var(--e-accent-ink,#03222e);border-radius:6px;
+    font-size:16px;padding:10px;box-shadow:inset 0 1px 0 #fff,0 3px 0 rgba(0,0,0,.55)}
+  .promo-row{display:flex;gap:8px;justify-content:center;margin:14px 0 4px;flex-wrap:wrap}
+  .promo-btn{width:72px;height:72px;border:1px solid var(--e-line);border-radius:6px;
+    background:var(--e-lamp);display:flex;align-items:center;justify-content:center;padding:4px}
+  .promo-btn .era-piece{width:100%}
+  .promo-btn .shogi-piece{width:52px;height:60px;font-size:22px}
+  .promo-btn .xq-piece{width:56px}
+  .promo-wide{flex:1;min-width:120px;height:56px;font-size:17px;color:var(--e-ink)}
+  .rule-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+  .rule-card{border:1px solid var(--e-line);border-radius:6px;background:var(--e-panel2);padding:8px}
+  .rule-card .rc-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .rule-card .rc-name{font-size:15px}
+  .rule-card .rc-piece{width:34px;height:34px;flex:none;display:flex;align-items:center;justify-content:center}
+  .rule-card .rc-piece .shogi-piece{width:30px;height:34px;font-size:16px}
+  .rule-card .rc-piece .xq-piece{width:32px;font-size:17px}
+  .rule-card p{font-size:12px;line-height:1.6;margin:6px 0 0;color:var(--e-muted)}
+  .move-diagram{display:grid;gap:1px;width:fit-content;margin:0 auto;background:var(--e-line);
+    border:1px solid var(--e-line);padding:1px}
+  .move-diagram i{width:13px;height:13px;background:var(--e-well);display:block}
+  .move-diagram i.self{background:var(--e-accent)}
+  .move-diagram i.go{background:var(--e-accent2)}
+  .move-diagram i.slide{background:var(--e-muted)}
+  @media (max-width:430px){
+    .pagenav button{font-size:12px;min-height:50px}
+    .era .actions button{font-size:12px;padding:10px 1px}
+    .era .seg button{font-size:13px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .era .lamp.lit-warn{animation:none}
+  }
+  .era-cell.cursor{box-shadow:inset 0 0 0 2px #fff}
+  .era-cell.sel.cursor{box-shadow:inset 0 0 0 3px var(--e-accent),inset 0 0 0 5px #fff}
+  #page-classic .actions{grid-template-columns:repeat(4,1fr)}
+  @media (max-width:430px){ #page-classic .actions button{font-size:12px;padding:10px 1px} }
+
 </style>
 </head>
-<body class="game-gomoku">
+<body class="game-connect">
 <main>
+  <div id="page-classic" class="page active">
   <div class="sysbar" aria-hidden="true">
     <span>SYS // BOARD-01</span>
     <span class="sysbar-mid">MFD · GAME UNIT</span>
@@ -434,11 +693,11 @@
   <div class="top">
     <div>
       <div class="plate">MODE / SELECTED GAME</div>
-      <h1 id="title">五目並べ</h1>
+      <h1 id="title">四目並べ</h1>
     </div>
     <div class="spec-box">
       <div class="plate">SPEC</div>
-      <div class="spec" id="spec">9 × 9 / ZERO GRAVITY</div>
+      <div class="spec" id="spec">7 × 6 / GRAVITY</div>
     </div>
   </div>
 
@@ -540,7 +799,7 @@
           <span class="draw-name" id="drawNameYou">あなた</span>
           <span class="draw-sub">YELLOW</span>
         </div>
-        <div class="draw-mid" id="drawHub">五</div>
+        <div class="draw-mid" id="drawHub">四</div>
         <div class="draw-side draw-bot" id="drawBot">
           <span class="draw-disc bot" aria-hidden="true"></span>
           <span class="draw-name" id="drawNameBot">BOT</span>
@@ -567,8 +826,8 @@
     <div class="ctl-row">
       <span class="ctl-label" id="gameLabel">ゲーム<small>GAME MODE</small></span>
       <div class="seg" role="group" aria-labelledby="gameLabel" id="gameSeg">
-        <button type="button" data-game="gomoku" aria-pressed="true">五目 ZERO</button>
-        <button type="button" data-game="connect" aria-pressed="false">四目 GRAVITY</button>
+        <button type="button" data-game="gomoku" aria-pressed="false">五目 ZERO</button>
+        <button type="button" data-game="connect" aria-pressed="true">四目 GRAVITY</button>
         <button type="button" data-game="othello" aria-pressed="false">オセロ</button>
       </div>
     </div>
@@ -596,6 +855,7 @@
       </div>
     </div>
     <div class="actions">
+      <button type="button" id="rulesBtnClassic">ルール説明</button>
       <button type="button" id="hintBtn">ヒント</button>
       <button type="button" id="undoBtn">一手戻す</button>
       <button type="button" id="soundBtn" aria-pressed="true">音 ON</button>
@@ -604,6 +864,7 @@
 
   <p class="moves" id="moves" aria-label="手順">手順 —</p>
   <p class="help" id="help"></p>
+  </div>
 </main>
 
 <script>
@@ -615,7 +876,7 @@
     connect: { rows:6, cols:7, win:4, title:"四目並べ", spec:"7 × 6 / GRAVITY", hub:"四" },
     othello: { rows:8, cols:8, win:0, title:"オセロ",   spec:"8 × 8 / OTHELLO", hub:"オ" }
   };
-  var game = "gomoku", ROWS = 9, COLS = 9, WIN = 5;
+  var game = "connect", ROWS = 6, COLS = 7, WIN = 4;
   var board, heights, history, turn, gameOver, busy, winner, winSet, firstWho;
   var flipMap = {}; // "r,c" -> delay ms, for othello flip animation
   var difficulty = "normal", firstMode = "roulette";
@@ -1764,6 +2025,7 @@
 
   document.addEventListener("keydown", function(e){
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (document.body.dataset.page && document.body.dataset.page !== "classic") return;
     var connect = game === "connect";
     var onBoardBtn = document.activeElement &&
       (colBtns.indexOf(document.activeElement) >= 0 ||
@@ -1792,8 +2054,1814 @@
     }
   });
 
+  document.addEventListener("pagechange", function(e){
+    if (e.detail !== "classic") stopTimer();
+    else startTimer();
+  });
+
   newGame();
 })();
+</script>
+<script>
+/* ===== era board games: chess (15c Europe) / shogi (Heian) / xiangqi (Song) =====
+   Engines are pure state machines; UI is built below from one generic shell.
+   UI rules kept: DotGothic16, flat colour, no gradients/emoji, glow only at
+   decision, legal-move highlight dots, rules sheet with movement diagrams. */
+(function(){
+  "use strict";
+  function other(s){ return s === 1 ? 2 : 1; }
+  function cloneState(st){
+    return {
+      board: st.board.map(function(r){ return r.slice(); }),
+      turn: st.turn,
+      hands: st.hands ? { 1: Object.assign({}, st.hands[1]), 2: Object.assign({}, st.hands[2]) } : null,
+      x: JSON.parse(JSON.stringify(st.x || {}))
+    };
+  }
+  function emptyBoard(rows, cols){
+    var b = [];
+    for (var r = 0; r < rows; r++){ var row = []; for (var c = 0; c < cols; c++) row.push(null); b.push(row); }
+    return b;
+  }
+  function P(t, s){ return { t: t, s: s }; }
+
+  /* ================= CHESS ================= */
+  var CH_VAL = { p:100, n:320, b:330, r:500, q:950, k:0 };
+  var CH_PST = {
+    p:[0,0,0,0,0,0,0,0, 50,50,50,50,50,50,50,50, 10,10,20,30,30,20,10,10,
+       5,5,10,25,25,10,5,5, 0,0,0,20,20,0,0,0, 5,-5,-10,0,0,-10,-5,5,
+       5,10,10,-20,-20,10,10,5, 0,0,0,0,0,0,0,0],
+    n:[-50,-40,-30,-30,-30,-30,-40,-50, -40,-20,0,0,0,0,-20,-40,
+       -30,0,10,15,15,10,0,-30, -30,5,15,20,20,15,5,-30,
+       -30,0,15,20,20,15,0,-30, -30,5,10,15,15,10,5,-30,
+       -40,-20,0,5,5,0,-20,-40, -50,-40,-30,-30,-30,-30,-40,-50],
+    b:[-20,-10,-10,-10,-10,-10,-10,-20, -10,0,0,0,0,0,0,-10,
+       -10,0,5,10,10,5,0,-10, -10,5,5,10,10,5,5,-10,
+       -10,0,10,10,10,10,0,-10, -10,10,10,10,10,10,10,-10,
+       -10,5,0,0,0,0,5,-10, -20,-10,-10,-10,-10,-10,-10,-20],
+    r:[0,0,0,0,0,0,0,0, 5,10,10,10,10,10,10,5, -5,0,0,0,0,0,0,-5,
+       -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5,
+       -5,0,0,0,0,0,0,-5, 0,0,0,5,5,0,0,0],
+    q:[-20,-10,-10,-5,-5,-10,-10,-20, -10,0,0,0,0,0,0,-10,
+       -10,0,5,5,5,5,0,-10, -5,0,5,5,5,5,0,-5, 0,0,5,5,5,5,0,-5,
+       -10,5,5,5,5,5,0,-10, -10,0,5,0,0,0,0,-10, -20,-10,-10,-5,-5,-10,-10,-20],
+    k:[-30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30,
+       -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30,
+       -20,-30,-30,-40,-40,-30,-30,-20, -10,-20,-20,-20,-20,-20,-20,-10,
+       20,20,0,0,0,0,20,20, 20,30,10,0,0,10,30,20]
+  };
+  var chess = {
+    id:"chess", rows:8, cols:8,
+    init:function(){
+      var b = emptyBoard(8,8), back = ["r","n","b","q","k","b","n","r"];
+      for (var c = 0; c < 8; c++){
+        b[0][c] = P(back[c],2); b[1][c] = P("p",2);
+        b[6][c] = P("p",1);     b[7][c] = P(back[c],1);
+      }
+      return { board:b, turn:1, hands:null,
+        x:{ castle:{ "1":{k:true,q:true}, "2":{k:true,q:true} }, ep:null, half:0, pos:{} } };
+    },
+    attacked:function(bd, r, c, by){
+      var dr, dc, rr, cc, p;
+      var pawnRow = by === 1 ? r + 1 : r - 1; // white pawns move up (dr=-1)
+      for (dc = -1; dc <= 1; dc += 2){
+        cc = c + dc;
+        if (pawnRow >= 0 && pawnRow < 8 && cc >= 0 && cc < 8){
+          p = bd[pawnRow][cc];
+          if (p && p.s === by && p.t === "p") return true;
+        }
+      }
+      var kn = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+      for (var i = 0; i < 8; i++){
+        rr = r + kn[i][0]; cc = c + kn[i][1];
+        if (rr < 0 || rr >= 8 || cc < 0 || cc >= 8) continue;
+        p = bd[rr][cc];
+        if (p && p.s === by && p.t === "n") return true;
+      }
+      for (dr = -1; dr <= 1; dr++) for (dc = -1; dc <= 1; dc++){
+        if (!dr && !dc) continue;
+        rr = r + dr; cc = c + dc;
+        if (rr < 0 || rr >= 8 || cc < 0 || cc >= 8) continue;
+        p = bd[rr][cc];
+        if (p && p.s === by && p.t === "k") return true;
+      }
+      var dirs = [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
+      for (var d = 0; d < 8; d++){
+        rr = r; cc = c;
+        while (true){
+          rr += dirs[d][0]; cc += dirs[d][1];
+          if (rr < 0 || rr >= 8 || cc < 0 || cc >= 8) break;
+          p = bd[rr][cc];
+          if (!p) continue;
+          if (p.s === by){
+            if (d < 4 && (p.t === "r" || p.t === "q")) return true;
+            if (d >= 4 && (p.t === "b" || p.t === "q")) return true;
+          }
+          break;
+        }
+      }
+      return false;
+    },
+    kingPos:function(bd, side){
+      for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++){
+        var p = bd[r][c];
+        if (p && p.t === "k" && p.s === side) return { r:r, c:c };
+      }
+      return null;
+    },
+    inCheck:function(st, side){
+      var k = this.kingPos(st.board, side);
+      return k ? this.attacked(st.board, k.r, k.c, other(side)) : false;
+    },
+    pseudo:function(st, side){
+      var bd = st.board, moves = [], self = this;
+      function add(fr, fc, tr, tc, extra){
+        var m = { fr:fr, fc:fc, tr:tr, tc:tc, piece:bd[fr][fc].t,
+                  capture: bd[tr][tc] ? bd[tr][tc].t : null };
+        if (extra) for (var k in extra) m[k] = extra[k];
+        moves.push(m);
+      }
+      for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++){
+        var p = bd[r][c];
+        if (!p || p.s !== side) continue;
+        var dr, dc, rr, cc, q, i;
+        if (p.t === "p"){
+          dr = side === 1 ? -1 : 1;
+          var startRow = side === 1 ? 6 : 1, promoRow = side === 1 ? 0 : 7;
+          rr = r + dr;
+          if (rr >= 0 && rr < 8 && !bd[rr][c]){
+            if (rr === promoRow) ["q","n","r","b"].forEach(function(t){ add(r,c,rr,c,{promo:t}); });
+            else add(r,c,rr,c);
+            var rr2 = r + dr * 2;
+            if (r === startRow && !bd[rr2][c]) add(r,c,rr2,c,{double:true});
+          }
+          for (dc = -1; dc <= 1; dc += 2){
+            cc = c + dc; rr = r + dr;
+            if (rr < 0 || rr >= 8 || cc < 0 || cc >= 8) continue;
+            q = bd[rr][cc];
+            if (q && q.s !== side){
+              if (rr === promoRow) ["q","n","r","b"].forEach(function(t){ add(r,c,rr,cc,{promo:t}); });
+              else add(r,c,rr,cc);
+            } else if (!q && st.x.ep && st.x.ep.r === rr && st.x.ep.c === cc){
+              add(r,c,rr,cc,{ep:true, capture:"p"});
+            }
+          }
+        } else if (p.t === "n" || p.t === "k"){
+          var offs = p.t === "n"
+            ? [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]
+            : [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+          for (i = 0; i < offs.length; i++){
+            rr = r + offs[i][0]; cc = c + offs[i][1];
+            if (rr < 0 || rr >= 8 || cc < 0 || cc >= 8) continue;
+            q = bd[rr][cc];
+            if (!q || q.s !== side) add(r,c,rr,cc);
+          }
+          if (p.t === "k"){
+            var home = side === 1 ? 7 : 0, rights = st.x.castle[String(side)];
+            if (r === home && c === 4 && !self.inCheck(st, side)){
+              if (rights.k && !bd[home][5] && !bd[home][6] &&
+                  bd[home][7] && bd[home][7].t === "r" && bd[home][7].s === side &&
+                  !self.attacked(bd, home, 5, other(side)) &&
+                  !self.attacked(bd, home, 6, other(side)))
+                add(r,c,home,6,{castle:"k"});
+              if (rights.q && !bd[home][3] && !bd[home][2] && !bd[home][1] &&
+                  bd[home][0] && bd[home][0].t === "r" && bd[home][0].s === side &&
+                  !self.attacked(bd, home, 3, other(side)) &&
+                  !self.attacked(bd, home, 2, other(side)))
+                add(r,c,home,2,{castle:"q"});
+            }
+          }
+        } else {
+          var dirs = p.t === "b" ? [[-1,-1],[-1,1],[1,-1],[1,1]]
+                   : p.t === "r" ? [[-1,0],[1,0],[0,-1],[0,1]]
+                   : [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+          for (i = 0; i < dirs.length; i++){
+            rr = r; cc = c;
+            while (true){
+              rr += dirs[i][0]; cc += dirs[i][1];
+              if (rr < 0 || rr >= 8 || cc < 0 || cc >= 8) break;
+              q = bd[rr][cc];
+              if (!q) add(r,c,rr,cc);
+              else { if (q.s !== side) add(r,c,rr,cc); break; }
+            }
+          }
+        }
+      }
+      return moves;
+    },
+    apply:function(st, m){
+      var ns = cloneState(st), bd = ns.board, side = st.turn;
+      var p = bd[m.fr][m.fc];
+      bd[m.fr][m.fc] = null;
+      if (m.ep) bd[m.fr][m.tc] = null;
+      bd[m.tr][m.tc] = m.promo ? P(m.promo, side) : p;
+      if (m.castle){
+        var home = side === 1 ? 7 : 0;
+        if (m.castle === "k"){ bd[home][5] = bd[home][7]; bd[home][7] = null; }
+        else { bd[home][3] = bd[home][0]; bd[home][0] = null; }
+      }
+      var rights = ns.x.castle[String(side)];
+      if (p.t === "k"){ rights.k = false; rights.q = false; }
+      if (p.t === "r"){
+        if (m.fc === 0) rights.q = false;
+        if (m.fc === 7) rights.k = false;
+      }
+      var orights = ns.x.castle[String(other(side))];
+      if (m.tr === (side === 1 ? 0 : 7)){
+        if (m.tc === 0) orights.q = false;
+        if (m.tc === 7) orights.k = false;
+      }
+      ns.x.ep = m.double ? { r:(m.fr + m.tr) / 2, c:m.fc } : null;
+      ns.x.half = (p.t === "p" || m.capture) ? 0 : (ns.x.half || 0) + 1;
+      ns.turn = other(side);
+      return ns;
+    },
+    legal:function(st, side){
+      var self = this;
+      var saveTurn = st.turn; st.turn = side;
+      var ms = this.pseudo(st, side).filter(function(m){
+        var ns = self.apply(st, m);
+        return !self.inCheck(ns, side);
+      });
+      st.turn = saveTurn;
+      return ms;
+    },
+    posKey:function(st){
+      var s = st.turn + "|";
+      for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++){
+        var p = st.board[r][c];
+        s += p ? (p.s === 1 ? p.t.toUpperCase() : p.t) : ".";
+      }
+      return s + JSON.stringify(st.x.castle) + JSON.stringify(st.x.ep);
+    },
+    insufficient:function(st){
+      var minors = 0;
+      for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++){
+        var p = st.board[r][c];
+        if (!p || p.t === "k") continue;
+        if (p.t === "b" || p.t === "n") minors++;
+        else return false;
+      }
+      return minors <= 1;
+    },
+    evaluate:function(st, side){
+      var score = 0;
+      for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++){
+        var p = st.board[r][c];
+        if (!p) continue;
+        var idx = p.s === 1 ? r * 8 + c : (7 - r) * 8 + c;
+        var v = CH_VAL[p.t] + CH_PST[p.t][idx];
+        score += p.s === side ? v : -v;
+      }
+      return score;
+    },
+    notation:function(st, m){
+      if (m.castle) return m.castle === "k" ? "O-O" : "O-O-O";
+      var names = { k:"K", q:"Q", r:"R", b:"B", n:"N", p:"" };
+      var dest = "abcdefgh"[m.tc] + (8 - m.tr);
+      var s = names[m.piece];
+      if (m.piece === "p" && m.capture) s += "abcdefgh"[m.fc];
+      if (m.capture) s += "x";
+      s += dest;
+      if (m.promo) s += "=" + m.promo.toUpperCase();
+      return s;
+    },
+    pieceName:function(p){
+      return { k:"キング", q:"クイーン", r:"ルーク", b:"ビショップ", n:"ナイト", p:"ポーン" }[p.t];
+    },
+    captureValue:function(m){ return m.capture ? CH_VAL[m.capture] : 0; }
+  };
+
+  /* ================= SHOGI ================= */
+  var SH_VAL = { P:100, L:300, N:320, S:450, G:520, B:850, R:1000, K:0,
+                 "+P":550, "+L":550, "+N":560, "+S":580, "+B":1150, "+R":1300 };
+  var SH_HAND_BONUS = 1.12;
+  function shBase(t){ return t.charAt(0) === "+" ? t.charAt(1) : t; }
+  function shPromotable(t){ return "PLNSBR".indexOf(t) >= 0; }
+  // step offsets for sente (dr=-1 is forward); gote flips dr
+  var SH_STEPS = {
+    P:[[-1,0]], L:[], N:[[-2,-1],[-2,1]],
+    S:[[-1,-1],[-1,0],[-1,1],[1,-1],[1,1]],
+    G:[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,0]],
+    K:[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]],
+    "+P":null, "+L":null, "+N":null, "+S":null,
+    "+B":[[-1,0],[1,0],[0,-1],[0,1]],
+    "+R":[[-1,-1],[-1,1],[1,-1],[1,1]]
+  };
+  SH_STEPS["+P"] = SH_STEPS["+L"] = SH_STEPS["+N"] = SH_STEPS["+S"] = SH_STEPS.G;
+  var SH_SLIDES = {
+    L:[[-1,0]], B:[[-1,-1],[-1,1],[1,-1],[1,1]],
+    R:[[-1,0],[1,0],[0,-1],[0,1]],
+    "+B":[[-1,-1],[-1,1],[1,-1],[1,1]],
+    "+R":[[-1,0],[1,0],[0,-1],[0,1]]
+  };
+  var shogi = {
+    id:"shogi", rows:9, cols:9,
+    init:function(){
+      var b = emptyBoard(9,9);
+      var back = ["L","N","S","G","K","G","S","N","L"];
+      for (var c = 0; c < 9; c++){
+        b[0][c] = P(back[c],2); b[8][c] = P(back[c],1);
+        b[2][c] = P("P",2);     b[6][c] = P("P",1);
+      }
+      b[1][1] = P("R",2); b[1][7] = P("B",2);
+      b[7][1] = P("B",1); b[7][7] = P("R",1);
+      return { board:b, turn:1, hands:{ 1:{}, 2:{} }, x:{} };
+    },
+    attacked:function(bd, r, c, by){
+      var fwd = by === 1 ? -1 : 1;
+      for (var rr = 0; rr < 9; rr++) for (var cc = 0; cc < 9; cc++){
+        var p = bd[rr][cc];
+        if (!p || p.s !== by) continue;
+        var dr = r - rr, dc = c - cc;
+        var steps = SH_STEPS[p.t] || [];
+        for (var i = 0; i < steps.length; i++){
+          var sr = by === 1 ? steps[i][0] : -steps[i][0];
+          if (dr === sr && dc === steps[i][1]) return true;
+        }
+        var slides = SH_SLIDES[p.t] || [];
+        for (var d = 0; d < slides.length; d++){
+          var vr = by === 1 ? slides[d][0] : -slides[d][0], vc = slides[d][1];
+          if (vr === 0 && dr !== 0) continue;
+          if (vc === 0 && dc !== 0) continue;
+          if (vr !== 0 && vc !== 0 && Math.abs(dr) !== Math.abs(dc)) continue;
+          var dist = Math.max(Math.abs(dr), Math.abs(dc));
+          if (!dist) continue;
+          if (dr !== vr * dist || dc !== vc * dist) continue;
+          var blocked = false;
+          for (var k = 1; k < dist; k++)
+            if (bd[rr + vr * k][cc + vc * k]){ blocked = true; break; }
+          if (!blocked) return true;
+        }
+        void fwd;
+      }
+      return false;
+    },
+    kingPos:function(bd, side){
+      for (var r = 0; r < 9; r++) for (var c = 0; c < 9; c++){
+        var p = bd[r][c];
+        if (p && p.t === "K" && p.s === side) return { r:r, c:c };
+      }
+      return null;
+    },
+    inCheck:function(st, side){
+      var k = this.kingPos(st.board, side);
+      return k ? this.attacked(st.board, k.r, k.c, other(side)) : false;
+    },
+    pseudo:function(st, side, skipUchifuzume){
+      var bd = st.board, moves = [], self = this;
+      var zone = function(r){ return side === 1 ? r <= 2 : r >= 6; };
+      function addMove(fr, fc, tr, tc){
+        var p = bd[fr][fc];
+        var cap = bd[tr][tc] ? bd[tr][tc].t : null;
+        var canPromo = shPromotable(p.t) && (zone(fr) || zone(tr));
+        var forced = false;
+        if (p.t === "P" || p.t === "L") forced = side === 1 ? tr === 0 : tr === 8;
+        if (p.t === "N") forced = side === 1 ? tr <= 1 : tr >= 7;
+        if (canPromo && !forced)
+          moves.push({ fr:fr, fc:fc, tr:tr, tc:tc, piece:p.t, capture:cap, promo:false });
+        if (canPromo)
+          moves.push({ fr:fr, fc:fc, tr:tr, tc:tc, piece:p.t, capture:cap, promo:true });
+        if (!canPromo)
+          moves.push({ fr:fr, fc:fc, tr:tr, tc:tc, piece:p.t, capture:cap, promo:false });
+      }
+      for (var r = 0; r < 9; r++) for (var c = 0; c < 9; c++){
+        var p = bd[r][c];
+        if (!p || p.s !== side) continue;
+        var i, rr, cc, q;
+        var steps = SH_STEPS[p.t] || [];
+        for (i = 0; i < steps.length; i++){
+          rr = r + (side === 1 ? steps[i][0] : -steps[i][0]);
+          cc = c + steps[i][1];
+          if (rr < 0 || rr >= 9 || cc < 0 || cc >= 9) continue;
+          q = bd[rr][cc];
+          if (!q || q.s !== side) addMove(r, c, rr, cc);
+        }
+        var slides = SH_SLIDES[p.t] || [];
+        for (i = 0; i < slides.length; i++){
+          var vr = side === 1 ? slides[i][0] : -slides[i][0], vc = slides[i][1];
+          rr = r; cc = c;
+          while (true){
+            rr += vr; cc += vc;
+            if (rr < 0 || rr >= 9 || cc < 0 || cc >= 9) break;
+            q = bd[rr][cc];
+            if (!q) addMove(r, c, rr, cc);
+            else { if (q.s !== side) addMove(r, c, rr, cc); break; }
+          }
+        }
+      }
+      // drops
+      var hand = st.hands[side] || {};
+      Object.keys(hand).forEach(function(t){
+        if (!hand[t]) return;
+        for (var r2 = 0; r2 < 9; r2++) for (var c2 = 0; c2 < 9; c2++){
+          if (bd[r2][c2]) continue;
+          if ((t === "P" || t === "L") && (side === 1 ? r2 === 0 : r2 === 8)) continue;
+          if (t === "N" && (side === 1 ? r2 <= 1 : r2 >= 7)) continue;
+          if (t === "P"){ // nifu
+            var nifu = false;
+            for (var r3 = 0; r3 < 9; r3++){
+              var q2 = bd[r3][c2];
+              if (q2 && q2.s === side && q2.t === "P"){ nifu = true; break; }
+            }
+            if (nifu) continue;
+          }
+          moves.push({ fr:-1, fc:-1, tr:r2, tc:c2, piece:t, capture:null, drop:true, promo:false });
+        }
+      });
+      void self; void skipUchifuzume;
+      return moves;
+    },
+    apply:function(st, m){
+      var ns = cloneState(st), bd = ns.board, side = st.turn;
+      if (m.drop){
+        bd[m.tr][m.tc] = P(m.piece, side);
+        ns.hands[side][m.piece]--;
+        if (!ns.hands[side][m.piece]) delete ns.hands[side][m.piece];
+      } else {
+        var cap = bd[m.tr][m.tc];
+        if (cap){
+          var base = shBase(cap.t);
+          ns.hands[side][base] = (ns.hands[side][base] || 0) + 1;
+        }
+        bd[m.fr][m.fc] = null;
+        bd[m.tr][m.tc] = P(m.promo ? "+" + m.piece : m.piece, side);
+      }
+      ns.turn = other(side);
+      return ns;
+    },
+    legal:function(st, side, nested){
+      var self = this;
+      var saveTurn = st.turn; st.turn = side;
+      var ms = this.pseudo(st, side).filter(function(m){
+        var ns = self.apply(st, m);
+        if (self.inCheck(ns, side)) return false;
+        // uchifuzume: a pawn drop that checkmates is illegal
+        if (m.drop && m.piece === "P" && !nested && self.inCheck(ns, other(side))){
+          if (self.legal(ns, other(side), true).length === 0) return false;
+        }
+        return true;
+      });
+      st.turn = saveTurn;
+      return ms;
+    },
+    evaluate:function(st, side){
+      var score = 0, r, c, p;
+      for (r = 0; r < 9; r++) for (c = 0; c < 9; c++){
+        p = st.board[r][c];
+        if (!p) continue;
+        var v = SH_VAL[p.t];
+        // advancement + centralisation for minor pieces
+        if (p.t === "P") v += (p.s === 1 ? (6 - r) : (r - 2)) * 4;
+        if (p.t === "S" || p.t === "G") v += (4 - Math.abs(c - 4)) * 3;
+        score += p.s === side ? v : -v;
+      }
+      [1,2].forEach(function(s){
+        var hand = st.hands[s] || {};
+        Object.keys(hand).forEach(function(t){
+          var v = SH_VAL[t] * SH_HAND_BONUS * hand[t];
+          score += s === side ? v : -v;
+        });
+      });
+      // king safety: friendly pieces adjacent to each king
+      var self = this;
+      [1,2].forEach(function(s){
+        var k = self.kingPos(st.board, s);
+        if (!k) return;
+        var guard = 0;
+        for (var dr = -1; dr <= 1; dr++) for (var dc = -1; dc <= 1; dc++){
+          var rr = k.r + dr, cc = k.c + dc;
+          if (rr < 0 || rr >= 9 || cc < 0 || cc >= 9) continue;
+          var q = st.board[rr][cc];
+          if (q && q.s === s && q.t !== "K") guard++;
+        }
+        score += (s === side ? 1 : -1) * guard * 14;
+      });
+      return score;
+    },
+    notation:function(st, m, prev){
+      var files = "９８７６５４３２１", ranks = "一二三四五六七八九";
+      var names = { K:"王", R:"飛", B:"角", G:"金", S:"銀", N:"桂", L:"香", P:"歩",
+                    "+R":"龍", "+B":"馬", "+S":"成銀", "+N":"成桂", "+L":"成香", "+P":"と" };
+      var dest = (prev && prev.tr === m.tr && prev.tc === m.tc && !m.drop)
+        ? "同　" : files[m.tc] + ranks[m.tr];
+      var s = dest + names[m.piece];
+      if (m.drop) s += "打";
+      else if (m.promo) s += "成";
+      return s;
+    },
+    pieceName:function(p){
+      return { K:"王将", R:"飛車", B:"角行", G:"金将", S:"銀将", N:"桂馬", L:"香車", P:"歩兵",
+               "+R":"龍王", "+B":"龍馬", "+S":"成銀", "+N":"成桂", "+L":"成香", "+P":"と金" }[p.t];
+    },
+    captureValue:function(m){ return m.capture ? SH_VAL[m.capture] : 0; }
+  };
+
+  /* ================= XIANGQI ================= */
+  var XQ_VAL = { R:600, N:270, C:300, B:120, A:120, P:60, K:0 };
+  var xiangqi = {
+    id:"xiangqi", rows:10, cols:9,
+    init:function(){
+      var b = emptyBoard(10,9);
+      var back = ["R","N","B","A","K","A","B","N","R"];
+      for (var c = 0; c < 9; c++){ b[0][c] = P(back[c],2); b[9][c] = P(back[c],1); }
+      b[2][1] = P("C",2); b[2][7] = P("C",2);
+      b[7][1] = P("C",1); b[7][7] = P("C",1);
+      [0,2,4,6,8].forEach(function(c){ b[3][c] = P("P",2); b[6][c] = P("P",1); });
+      return { board:b, turn:1, hands:null, x:{} };
+    },
+    inPalace:function(r, c, side){
+      if (c < 3 || c > 5) return false;
+      return side === 1 ? (r >= 7 && r <= 9) : (r >= 0 && r <= 2);
+    },
+    pseudoFrom:function(bd, r, c, capturesOnly){
+      var p = bd[r][c], side = p.s, out = [];
+      var fwd = side === 1 ? -1 : 1;
+      function add(tr, tc){
+        if (tr < 0 || tr >= 10 || tc < 0 || tc >= 9) return;
+        var q = bd[tr][tc];
+        if (q && q.s === side) return;
+        if (capturesOnly && !q) return;
+        out.push({ fr:r, fc:c, tr:tr, tc:tc, piece:p.t, capture:q ? q.t : null });
+      }
+      var i, rr, cc;
+      if (p.t === "K"){
+        [[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){
+          rr = r + d[0]; cc = c + d[1];
+          if (xiangqi.inPalace(rr, cc, side)) add(rr, cc);
+        });
+      } else if (p.t === "A"){
+        [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(d){
+          rr = r + d[0]; cc = c + d[1];
+          if (xiangqi.inPalace(rr, cc, side)) add(rr, cc);
+        });
+      } else if (p.t === "B"){
+        [[-2,-2],[-2,2],[2,-2],[2,2]].forEach(function(d){
+          rr = r + d[0]; cc = c + d[1];
+          if (rr < 0 || rr >= 10 || cc < 0 || cc >= 9) return;
+          if (side === 1 ? rr < 5 : rr > 4) return; // cannot cross river
+          if (bd[r + d[0] / 2][c + d[1] / 2]) return; // blocked eye
+          add(rr, cc);
+        });
+      } else if (p.t === "N"){
+        var legs = [
+          { leg:[-1,0], to:[[-2,-1],[-2,1]] }, { leg:[1,0], to:[[2,-1],[2,1]] },
+          { leg:[0,-1], to:[[-1,-2],[1,-2]] }, { leg:[0,1], to:[[-1,2],[1,2]] }
+        ];
+        legs.forEach(function(L){
+          var lr = r + L.leg[0], lc = c + L.leg[1];
+          if (lr < 0 || lr >= 10 || lc < 0 || lc >= 9) return;
+          if (bd[lr][lc]) return; // hobbled
+          L.to.forEach(function(d){ add(r + d[0], c + d[1]); });
+        });
+      } else if (p.t === "R" || p.t === "C"){
+        var dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+        for (i = 0; i < 4; i++){
+          rr = r; cc = c;
+          var screens = 0;
+          while (true){
+            rr += dirs[i][0]; cc += dirs[i][1];
+            if (rr < 0 || rr >= 10 || cc < 0 || cc >= 9) break;
+            var q = bd[rr][cc];
+            if (p.t === "R"){
+              if (!q) add(rr, cc);
+              else { if (q.s !== side) add(rr, cc); break; }
+            } else {
+              if (screens === 0){
+                if (!q) add(rr, cc);
+                else screens = 1;
+              } else if (q){
+                if (q.s !== side) add(rr, cc);
+                break;
+              }
+            }
+          }
+        }
+      } else if (p.t === "P"){
+        add(r + fwd, c);
+        var crossed = side === 1 ? r <= 4 : r >= 5;
+        if (crossed){ add(r, c - 1); add(r, c + 1); }
+      }
+      return out;
+    },
+    kingPos:function(bd, side){
+      for (var r = 0; r < 10; r++) for (var c = 0; c < 9; c++){
+        var p = bd[r][c];
+        if (p && p.t === "K" && p.s === side) return { r:r, c:c };
+      }
+      return null;
+    },
+    inCheck:function(st, side){
+      var bd = st.board, k = this.kingPos(bd, side);
+      if (!k) return true;
+      // flying generals
+      var ok = this.kingPos(bd, other(side));
+      if (ok && ok.c === k.c){
+        var lo = Math.min(ok.r, k.r), hi = Math.max(ok.r, k.r), clear = true;
+        for (var r = lo + 1; r < hi; r++) if (bd[r][k.c]){ clear = false; break; }
+        if (clear) return true;
+      }
+      for (var rr = 0; rr < 10; rr++) for (var cc = 0; cc < 9; cc++){
+        var p = bd[rr][cc];
+        if (!p || p.s === side) continue;
+        var ms = this.pseudoFrom(bd, rr, cc, true);
+        for (var i = 0; i < ms.length; i++)
+          if (ms[i].tr === k.r && ms[i].tc === k.c) return true;
+      }
+      return false;
+    },
+    pseudo:function(st, side){
+      var out = [];
+      for (var r = 0; r < 10; r++) for (var c = 0; c < 9; c++){
+        var p = st.board[r][c];
+        if (p && p.s === side) out = out.concat(this.pseudoFrom(st.board, r, c, false));
+      }
+      return out;
+    },
+    apply:function(st, m){
+      var ns = cloneState(st);
+      ns.board[m.tr][m.tc] = ns.board[m.fr][m.fc];
+      ns.board[m.fr][m.fc] = null;
+      ns.turn = other(st.turn);
+      return ns;
+    },
+    legal:function(st, side){
+      var self = this;
+      var saveTurn = st.turn; st.turn = side;
+      var ms = this.pseudo(st, side).filter(function(m){
+        return !self.inCheck(self.apply(st, m), side);
+      });
+      st.turn = saveTurn;
+      return ms;
+    },
+    evaluate:function(st, side){
+      var score = 0;
+      for (var r = 0; r < 10; r++) for (var c = 0; c < 9; c++){
+        var p = st.board[r][c];
+        if (!p) continue;
+        var v = XQ_VAL[p.t];
+        if (p.t === "P"){
+          var crossed = p.s === 1 ? r <= 4 : r >= 5;
+          if (crossed) v += 70;
+          v += (p.s === 1 ? (6 - r) : (r - 3)) * 3;
+          if (c >= 3 && c <= 5) v += 8;
+        }
+        if (p.t === "N" || p.t === "C") v += (4 - Math.abs(c - 4)) * 4;
+        if (p.t === "R") v += (4 - Math.abs(c - 4)) * 2;
+        score += p.s === side ? v : -v;
+      }
+      return score;
+    },
+    notation:function(st, m){
+      var red = { K:"帥", A:"仕", B:"相", N:"傌", R:"俥", C:"炮", P:"兵" };
+      var black = { K:"將", A:"士", B:"象", N:"馬", R:"車", C:"炮", P:"卒" };
+      var side = st.board[m.fr][m.fc].s;
+      var name = (side === 1 ? red : black)[m.piece];
+      var files = side === 1 ? "九八七六五四三二一" : "１２３４５６７８９";
+      var from = files[m.fc];
+      var dr = (m.tr - m.fr) * (side === 1 ? -1 : 1);
+      var nums = side === 1 ? "一二三四五六七八九" : "１２３４５６７８９";
+      var act, num;
+      if (dr > 0){ act = "進"; num = (m.tc !== m.fc) ? files[m.tc] : nums[dr - 1]; }
+      else if (dr < 0){ act = "退"; num = (m.tc !== m.fc) ? files[m.tc] : nums[-dr - 1]; }
+      else { act = "平"; num = files[m.tc]; }
+      return name + from + act + num;
+    },
+    pieceName:function(p){
+      var red = { K:"帥（将）", A:"仕（士）", B:"相（象）", N:"傌（馬）", R:"俥（車）", C:"炮", P:"兵（卒）" };
+      return red[p.t];
+    },
+    captureValue:function(m){ return m.capture ? XQ_VAL[m.capture] : 0; }
+  };
+
+  /* ================= generic search ================= */
+  function orderMoves(engine, moves){
+    return moves.slice().sort(function(a, b){
+      var sa = engine.captureValue(a) * 10 - (a.promo ? -300 : 0) + (a.drop ? 5 : 0);
+      var sb = engine.captureValue(b) * 10 - (b.promo ? -300 : 0) + (b.drop ? 5 : 0);
+      return sb - sa;
+    });
+  }
+  function negamax(engine, st, depth, alpha, beta, ply){
+    var side = st.turn;
+    var moves = engine.legal(st, side);
+    if (!moves.length){
+      // chess stalemate is a draw; shogi/xiangqi no-move is a loss
+      if (engine.id === "chess" && !engine.inCheck(st, side)) return 0;
+      return -1000000 + ply * 1000;
+    }
+    if (engine.id === "chess" && (engine.insufficient(st) || (st.x.half || 0) >= 100)) return 0;
+    if (depth === 0) return engine.evaluate(st, side);
+    moves = orderMoves(engine, moves);
+    var best = -Infinity;
+    for (var i = 0; i < moves.length; i++){
+      var val = -negamax(engine, engine.apply(st, moves[i]), depth - 1, -beta, -alpha, ply + 1);
+      if (val > best) best = val;
+      if (best > alpha) alpha = best;
+      if (alpha >= beta) break;
+    }
+    return best;
+  }
+  function rankMoves(engine, st, depth){
+    var side = st.turn;
+    var moves = orderMoves(engine, engine.legal(st, side));
+    var out = moves.map(function(m){
+      var ns = engine.apply(st, m);
+      var val;
+      if (depth <= 1){
+        var replies = engine.legal(ns, other(side));
+        if (!replies.length)
+          val = (engine.id === "chess" && !engine.inCheck(ns, other(side))) ? 0 : 1000000;
+        else val = engine.evaluate(ns, side);
+      } else {
+        val = -negamax(engine, ns, depth - 1, -Infinity, Infinity, 1);
+      }
+      return { move:m, score:val };
+    });
+    out.sort(function(a, b){ return b.score - a.score; });
+    return out;
+  }
+  function chooseMove(engine, st, difficulty){
+    var depths = { chess:{weak:1,normal:2,strong:3},
+                   shogi:{weak:1,normal:2,strong:2},
+                   xiangqi:{weak:1,normal:2,strong:3} };
+    var depth = depths[engine.id][difficulty] || 2;
+    var ranked = rankMoves(engine, st, depth);
+    if (!ranked.length) return null;
+    if (difficulty === "weak"){
+      // frequent blunders: pick from the upper half, weighted to the top
+      var pool = ranked.slice(0, Math.max(2, Math.ceil(ranked.length / 2)));
+      if (Math.random() < 0.45) return pool[Math.floor(Math.random() * pool.length)].move;
+      var near = ranked.filter(function(x){ return x.score >= ranked[0].score - 120; });
+      return near[Math.floor(Math.random() * near.length)].move;
+    }
+    if (difficulty === "normal"){
+      if (Math.random() < 0.14 && ranked.length > 3){
+        var mid = ranked.slice(1, Math.min(6, ranked.length));
+        return mid[Math.floor(Math.random() * mid.length)].move;
+      }
+      var close = ranked.filter(function(x){ return x.score >= ranked[0].score - 25; });
+      return close[Math.floor(Math.random() * close.length)].move;
+    }
+    var best = ranked.filter(function(x){ return x.score >= ranked[0].score - 6; });
+    return best[Math.floor(Math.random() * best.length)].move;
+  }
+
+  var ENGINES = { chess:chess, shogi:shogi, xiangqi:xiangqi };
+  if (typeof globalThis !== "undefined"){
+    globalThis.__eraEngines = { ENGINES:ENGINES, rankMoves:rankMoves, chooseMove:chooseMove, cloneState:cloneState };
+  }
+
+  /* ================= UI ================= */
+  var CH_SPRITES = {
+    p:[".....####.....","....#oooo#....","....#oooo#....",".....####.....",
+       "....######....","...########...","....######....","....#oooo#....",
+       "....#oooo#....","...########...","..##########..","..#oooooooo#..",
+       "..##########..",".############."],
+    n:[".....##.......","....#oo#......","...#oooo#.....","..##oooo#.....",
+       ".#o#oooo#.....",".##ooooo#.....","..#oooo##.....","...#ooo#......",
+       "...#ooo#......","..#ooooo#.....","..#######.....",".#########....",
+       ".#ooooooo#....",".#########...."],
+    b:["......##......",".....#oo#.....","....#oooo#....","...#oo##oo#...",
+       "...#o#..#o#...","...#oooooo#...","....#oooo#....","...########...",
+       "....#oooo#....","....#oooo#....","...########...","..##########..",
+       "..#oooooooo#..","..##########.."],
+    r:["..##..##..##..","..##..##..##..","..##########..","...#oooooo#...",
+       "...#oooooo#...","....######....","....#oooo#....","....#oooo#....",
+       "...########...","..##########..","..#oooooooo#..","..##########..",
+       ".############."],
+    q:[".#...#..#...#.","###.###.###.##",".#o#o#oo#o#o#.","..#ooooooo#...",
+       "...#ooooo#....","....#ooo#.....","...#ooooo#....","..#ooooooo#...",
+       "..#########...",".#ooooooooo#..",".###########.."],
+    k:["......##......","......##......","....######....","......##......",
+       "...########...","..#oooooooo#..","..#oo####oo#..","...#oooooo#...",
+       "....#oooo#....","...########...","..##########..","..#oooooooo#..",
+       "..##########.."]
+  };
+  var spriteCache = {};
+  function chessSprite(t, side){
+    var key = t + side;
+    if (spriteCache[key]) return spriteCache[key];
+    var map = CH_SPRITES[t];
+    // "#" = body, "o" = detail band; an expanded silhouette behind gives the outline.
+    // white: parchment body, burgundy detail, dark-brown outline.
+    // black: near-black body, gold detail and outline.
+    var body = side === 1 ? "#f3e5c3" : "#241a16";
+    var detail = side === 1 ? "#8e2f35" : "#d8b36a";
+    var edge = side === 1 ? "#3a2418" : "#d8b36a";
+    var silhouette = "", main = "";
+    for (var r = 0; r < map.length; r++){
+      var row = map[r], c = 0;
+      while (c < row.length){
+        var ch = row[c];
+        if (ch === "."){ c++; continue; }
+        var start = c;
+        while (c < row.length && row[c] !== ".") c++;
+        silhouette += '<rect x="' + start + '" y="' + r + '" width="' + (c - start) + '" height="1"/>';
+        var c2 = start;
+        while (c2 < c){
+          var ch2 = row[c2], s2 = c2;
+          while (c2 < c && row[c2] === ch2) c2++;
+          main += '<rect x="' + s2 + '" y="' + r + '" width="' + (c2 - s2) +
+            '" height="1" fill="' + (ch2 === "#" ? body : detail) + '"/>';
+        }
+      }
+    }
+    var outline = [[-0.8,0],[0.8,0],[0,-0.8],[0,0.8]].map(function(d){
+      return '<g transform="translate(' + d[0] + " " + d[1] + ')" fill="' + edge + '">' + silhouette + "</g>";
+    }).join("");
+    var svg = '<svg viewBox="-1 -1 16 ' + (map.length + 2) +
+      '" shape-rendering="crispEdges" aria-hidden="true">' + outline + main + "</svg>";
+    spriteCache[key] = svg;
+    return svg;
+  }
+  var SH_KANJI = { K:"王", R:"飛", B:"角", G:"金", S:"銀", N:"桂", L:"香", P:"歩",
+                   "+R":"龍", "+B":"馬", "+S":"成銀", "+N":"成桂", "+L":"成香", "+P":"と" };
+  var XQ_KANJI = {
+    1:{ K:"帥", A:"仕", B:"相", N:"傌", R:"俥", C:"炮", P:"兵" },
+    2:{ K:"將", A:"士", B:"象", N:"馬", R:"車", C:"炮", P:"卒" }
+  };
+  function pieceHTML(gameId, p, bottomSide){
+    if (gameId === "chess")
+      return '<span class="era-piece">' + chessSprite(p.t, p.s) + "</span>";
+    if (gameId === "shogi"){
+      var kanji = p.t === "K" && p.s === 2 ? "玉" : SH_KANJI[p.t];
+      var cls = "era-piece shogi-piece" + (kanji.length > 1 ? " two" : "") +
+        (p.t.charAt(0) === "+" ? " promoted" : "") +
+        (p.s !== bottomSide ? " flipped" : "");
+      return '<span class="' + cls + '">' + kanji + "</span>";
+    }
+    return '<span class="era-piece xq-piece ' + (p.s === 1 ? "red" : "black") + '">' +
+      XQ_KANJI[p.s][p.t] + "</span>";
+  }
+
+  var eraSoundOn = true, eraAudio = null;
+  function eraBeep(freq, dur, type, gain, when){
+    if (!eraSoundOn) return;
+    try{
+      if (!eraAudio) eraAudio = new (window.AudioContext || window.webkitAudioContext)();
+      if (eraAudio.state === "suspended") eraAudio.resume();
+      var t = eraAudio.currentTime + (when || 0);
+      var o = eraAudio.createOscillator(), g = eraAudio.createGain();
+      o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(gain || 0.08, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(eraAudio.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    }catch(e){}
+  }
+  function sndEraMove(capture){
+    eraBeep(capture ? 196 : 392, 0.1, "triangle", 0.1);
+    eraBeep(98, 0.09, "sine", 0.1, 0.01);
+    if (capture) eraBeep(587, 0.12, "square", 0.04, 0.05);
+  }
+  function sndEraCheck(){ eraBeep(880, 0.14, "square", 0.05); eraBeep(880, 0.14, "square", 0.05, 0.18); }
+  function sndEraWin(){ [523,659,784,1047].forEach(function(f,i){ eraBeep(f, 0.22, "triangle", 0.09, i*0.11); }); }
+  function sndEraLose(){ [392,330,262].forEach(function(f,i){ eraBeep(f, 0.24, "triangle", 0.08, i*0.14); }); }
+
+  function diagramHTML(size, selfR, selfC, go, slide){
+    var goSet = {}, slideSet = {};
+    (go || []).forEach(function(p){ goSet[p[0] + "," + p[1]] = true; });
+    (slide || []).forEach(function(p){ slideSet[p[0] + "," + p[1]] = true; });
+    var html = '<div class="move-diagram" style="grid-template-columns:repeat(' + size + ',13px)" aria-hidden="true">';
+    for (var r = 0; r < size; r++) for (var c = 0; c < size; c++){
+      var cls = (r === selfR && c === selfC) ? "self"
+        : goSet[r + "," + c] ? "go" : slideSet[r + "," + c] ? "slide" : "";
+      html += '<i class="' + cls + '"></i>';
+    }
+    return html + "</div>";
+  }
+  function rays(size, sr, sc, dirs){
+    var out = [];
+    dirs.forEach(function(d){
+      var r = sr, c = sc;
+      while (true){
+        r += d[0]; c += d[1];
+        if (r < 0 || r >= size || c < 0 || c >= size) break;
+        out.push([r, c]);
+      }
+    });
+    return out;
+  }
+  function stepsFrom(sr, sc, offs){
+    return offs.map(function(d){ return [sr + d[0], sc + d[1]]; });
+  }
+
+  var CFG = {
+    chess:{
+      title:"チェス", era:"15世紀ヨーロッパ", plate:"SCACCHI / XV CENTURY",
+      sub:"写本と紋章の盤。白が先手、相手のキングを詰ませたら勝ち。",
+      spec:"8 × 8 / CHESS", mfd:"TABULA // SCACCHORUM",
+      sideNames:{1:"白",2:"黒"}, sideEN:{1:"WHITE",2:"BLACK"},
+      checkWord:"チェック", evalScale:600, repeatLimit:3,
+      help:"駒をタップすると<b>行けるマスに印</b>が出る（枠は駒を取れるマス）。印のマスをタップで移動。詳しい動きは<b>ルール説明</b>へ。",
+      rules:{
+        intro:"15世紀のヨーロッパで、ほぼ現代の形に定まったチェス。白と黒が交互に1手ずつ指し、相手のキングが逃げ場なく攻められたら（チェックメイト）勝ちです。",
+        win:["相手のキングにチェックをかけ、どの手でも逃げられない状態（チェックメイト）にしたら勝ち。",
+             "自分の番で合法手がなく、チェックもかかっていない場合はステイルメイトで引き分け。",
+             "同じ局面が3回現れた場合、50手ルール、駒不足（キング対キングなど）は引き分け。"],
+        pieces:[
+          { t:"k", name:"キング", desc:"縦・横・斜めに1マス。取られてはいけない要の駒。",
+            dia:diagramHTML(5,2,2,stepsFrom(2,2,[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]])) },
+          { t:"q", name:"クイーン", desc:"縦・横・斜めに何マスでも。最強の駒。",
+            dia:diagramHTML(7,3,3,[],rays(7,3,3,[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]])) },
+          { t:"r", name:"ルーク", desc:"縦・横に何マスでも。城の塔。",
+            dia:diagramHTML(7,3,3,[],rays(7,3,3,[[-1,0],[1,0],[0,-1],[0,1]])) },
+          { t:"b", name:"ビショップ", desc:"斜めに何マスでも。司教。同じ色のマスだけを往く。",
+            dia:diagramHTML(7,3,3,[],rays(7,3,3,[[-1,-1],[-1,1],[1,-1],[1,1]])) },
+          { t:"n", name:"ナイト", desc:"L字に跳ぶ。途中の駒を飛び越えられる唯一の駒。",
+            dia:diagramHTML(5,2,2,stepsFrom(2,2,[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]])) },
+          { t:"p", name:"ポーン", desc:"前に1マス（初手だけ2マス可）。取る時は斜め前。図の赤は取れるマス。",
+            dia:diagramHTML(5,3,2,[[2,1],[2,3]],[[2,2],[1,2]]) }
+        ],
+        special:["キャスリング：キングとルークが未移動で、間のマスが空き、キングがチェックされていない・通過マスが攻められていない時、キングを2マス横へ動かしルークを跳び越えさせる特殊手。キングをタップすると印が出ます。",
+                 "アンパッサン：相手ポーンが初手で2マス進み、自分のポーンの横を通り過ぎたら、その直後だけ斜め前に進んで取れます。",
+                 "プロモーション：ポーンが最奥段に着いたら、クイーン／ルーク／ビショップ／ナイトのどれかに成ります（選択画面が出ます）。",
+                 "チェック中の手は、キングを安全にする手だけが指せます。印は合法手だけを表示します。"]
+      }
+    },
+    shogi:{
+      title:"将棋", era:"平安時代", plate:"HEIAN / SHOGI",
+      sub:"王朝の盤。取った駒は持ち駒として打ち直せる。相手の王将を詰ませたら勝ち。",
+      spec:"9 × 9 / SHOGI", mfd:"BAN // HEIAN-KYO",
+      sideNames:{1:"先手",2:"後手"}, sideEN:{1:"SENTE",2:"GOTE"},
+      checkWord:"王手", evalScale:1000, repeatLimit:4,
+      help:"駒をタップすると<b>行けるマスに印</b>が出る（枠は駒を取れるマス）。持ち駒をタップすれば<b>打てるマス</b>に印。詳しくは<b>ルール説明</b>へ。",
+      rules:{
+        intro:"平安の貴族の遊びから育った将棋。先手と後手が交互に1手ずつ指し、相手の王将（玉将）を詰ませたら勝ち。取った駒は自分の持ち駒になり、空きマスに打ち直せます。",
+        win:["相手の王将に王手をかけ、どの手でも逃げられない状態（詰み）にしたら勝ち。",
+             "合法手がなくなった側の負け。同じ局面が4回現れたら千日手で引き分け扱い。"],
+        pieces:[
+          { t:"K", name:"王将・玉将", desc:"周囲8方向に1マス。要の駒。",
+            dia:diagramHTML(5,2,2,stepsFrom(2,2,[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]])) },
+          { t:"R", name:"飛車", desc:"縦・横に何マスでも。成ると龍王（斜め1マス追加）。",
+            dia:diagramHTML(7,3,3,[],rays(7,3,3,[[-1,0],[1,0],[0,-1],[0,1]])) },
+          { t:"B", name:"角行", desc:"斜めに何マスでも。成ると龍馬（縦横1マス追加）。",
+            dia:diagramHTML(7,3,3,[],rays(7,3,3,[[-1,-1],[-1,1],[1,-1],[1,1]])) },
+          { t:"G", name:"金将", desc:"前・横・真後ろの6方向に1マス（斜め後ろは不可）。",
+            dia:diagramHTML(5,2,2,stepsFrom(2,2,[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,0]])) },
+          { t:"S", name:"銀将", desc:"前3方向と斜め後ろ2方向の5方向に1マス。成ると金と同じ動き。",
+            dia:diagramHTML(5,2,2,stepsFrom(2,2,[[-1,-1],[-1,0],[-1,1],[1,-1],[1,1]])) },
+          { t:"N", name:"桂馬", desc:"前に2マス・横に1マスの地点へ跳ぶ。途中の駒を飛び越える。",
+            dia:diagramHTML(5,3,2,[[1,1],[1,3]]) },
+          { t:"L", name:"香車", desc:"前に何マスでも。成ると金と同じ動き。",
+            dia:diagramHTML(5,4,2,[],[[3,2],[2,2],[1,2],[0,2]]) },
+          { t:"P", name:"歩兵", desc:"前に1マス。成ると「と金」で金と同じ動き。",
+            dia:diagramHTML(5,2,2,[[1,2]]) }
+        ],
+        special:["成り：敵陣（相手側の3段）に入る・出る・その中で動く時、銀・桂・香・歩・角・飛は成れます（選択画面が出ます）。行き場がなくなる手は自動で成ります。",
+                 "持ち駒を打つ：取った駒は成りが解けて持ち駒になります。自分の番に、盤上の駒を動かす代わりに空きマスへ打てます。",
+                 "二歩：自分の歩がすでにある筋に、歩を打つことはできません。",
+                 "打ち歩詰め：歩を打って詰ませる手は反則で指せません（印にも出ません）。",
+                 "王手中の手は、王将を安全にする手だけが指せます。"]
+      }
+    },
+    xiangqi:{
+      title:"シャンチー", era:"宋の時代", plate:"SONG / XIANGQI",
+      sub:"青磁と墨の盤。駒は線の交点に置く。楚河漢界を越えて、相手の帥・將を詰ませたら勝ち。",
+      spec:"9 × 10 / XIANGQI", mfd:"PAN // SONG DYNASTY",
+      sideNames:{1:"紅",2:"黑"}, sideEN:{1:"RED",2:"BLACK"},
+      checkWord:"将軍", evalScale:700, repeatLimit:3,
+      help:"駒は<b>線の交点</b>に置く。駒をタップすると<b>行ける交点に印</b>が出る（枠は駒を取れる交点）。詳しくは<b>ルール説明</b>へ。",
+      rules:{
+        intro:"宋の時代に現在の形が定まったシャンチー（象棋）。紅が先手。駒はマスではなく線の交点に置き、盤の中央には川（楚河漢界）が流れます。相手の帥・將を詰ませたら勝ち。",
+        win:["相手の帥・將に将軍（チェック）をかけ、逃げ場なくしたら勝ち。",
+             "自分の番で合法手がない場合は、将軍がかかっていなくても負け（困斃）。将棋・チェスと違う点です。"],
+        pieces:[
+          { t:"K", name:"帥・將", desc:"九宮（斜め線のある3×3）の中だけ、縦横に1点。",
+            dia:diagramHTML(5,2,2,stepsFrom(2,2,[[-1,0],[1,0],[0,-1],[0,1]])) },
+          { t:"A", name:"仕・士", desc:"九宮の中だけ、斜めに1点。帥・將の護衛。",
+            dia:diagramHTML(5,2,2,stepsFrom(2,2,[[-1,-1],[-1,1],[1,-1],[1,1]])) },
+          { t:"B", name:"相・象", desc:"斜めに2点。途中の点（象の目）が塞がれると動けず、川は越えられない。",
+            dia:diagramHTML(5,2,2,[[0,0],[0,4],[4,0],[4,4]]) },
+          { t:"N", name:"傌・馬", desc:"縦横に1点進んでから斜め外へ1点。隣の点が塞がれるとその方向へ行けない（蹩馬脚）。",
+            dia:diagramHTML(5,2,2,[[0,1],[0,3],[1,0],[1,4],[3,0],[3,4],[4,1],[4,3]]) },
+          { t:"R", name:"俥・車", desc:"縦・横に何点でも。最強の駒。",
+            dia:diagramHTML(7,3,3,[],rays(7,3,3,[[-1,0],[1,0],[0,-1],[0,1]])) },
+          { t:"C", name:"炮", desc:"移動は車と同じ。取る時だけ、間に駒を1つ（炮架）挟んで跳び越える。",
+            dia:diagramHTML(7,3,3,[],rays(7,3,3,[[-1,0],[1,0],[0,-1],[0,1]])) },
+          { t:"P", name:"兵・卒", desc:"前に1点。川を越えたら横にも1点動ける。後ろへは戻れない。",
+            dia:diagramHTML(5,2,2,[[1,2],[2,1],[2,3]]) }
+        ],
+        special:["飛将：帥と將が同じ縦線上で、間に駒がなくなると向かい合ってしまうため、その状態になる手は指せません。",
+                 "炮の取り方：取る駒との間に、味方・敵を問わずちょうど1つ駒が必要です。印は合法手だけを表示します。",
+                 "将軍中の手は、帥・將を安全にする手だけが指せます。"]
+      }
+    }
+  };
+
+  var overlayEl = null, overlaySheet = null;
+  function ensureOverlay(){
+    if (overlayEl) return;
+    overlayEl = document.createElement("div");
+    overlayEl.className = "era-overlay";
+    overlayEl.setAttribute("role", "dialog");
+    overlayEl.setAttribute("aria-modal", "true");
+    overlaySheet = document.createElement("div");
+    overlaySheet.className = "era-sheet";
+    overlayEl.appendChild(overlaySheet);
+    document.body.appendChild(overlayEl);
+    overlayEl.addEventListener("click", function(e){
+      if (e.target === overlayEl) closeOverlay();
+    });
+    document.addEventListener("keydown", function(e){
+      if (e.key === "Escape" && overlayEl.classList.contains("show")) closeOverlay();
+    });
+  }
+  function openOverlay(themeClass, html){
+    ensureOverlay();
+    overlayEl.className = "era-overlay show " + (themeClass || "");
+    overlaySheet.innerHTML = html;
+    var btn = overlaySheet.querySelector(".close-btn");
+    if (btn) btn.addEventListener("click", closeOverlay);
+    overlaySheet.scrollTop = 0;
+    if (btn) btn.focus({ preventScroll:true });
+  }
+  function closeOverlay(){
+    if (overlayEl) overlayEl.classList.remove("show");
+  }
+  function overlayOpen(){
+    return overlayEl && overlayEl.classList.contains("show");
+  }
+
+  function rulesHTML(gameId){
+    var cfg = CFG[gameId], r = cfg.rules;
+    var html = '<p class="sheet-sub">' + cfg.plate + " / RULES</p>" +
+      "<h2>" + cfg.title + "のルール</h2><p>" + r.intro + "</p>" +
+      "<h3>進め方（補助表示）</h3><p>自分の駒をタップすると、行けるマスに丸印、駒を取れるマスに枠が出ます。" +
+      "印のマスをタップすれば移動し、別の駒をタップすれば選び直せます。印は反則にならない合法手だけを表示するので、" +
+      "ルールを知らなくても印を辿れば対局できます。迷ったら「ヒント」でおすすめの一手も出ます。</p>" +
+      "<h3>勝ち方</h3><ul>" + r.win.map(function(s){ return "<li>" + s + "</li>"; }).join("") + "</ul>" +
+      "<h3>駒の動き</h3><p>図は上が前方。赤い点が移動先、灰色はその方向へ何マスでも進めることを表します。</p>" +
+      '<div class="rule-cards">';
+    r.pieces.forEach(function(pc){
+      var sample = { t:pc.t, s:1 };
+      html += '<div class="rule-card"><div class="rc-head"><span class="rc-piece">' +
+        pieceHTML(gameId, sample, 1) + '</span><span class="rc-name">' + pc.name + "</span></div>" +
+        pc.dia + "<p>" + pc.desc + "</p></div>";
+    });
+    html += "</div><h3>特殊ルール</h3><ul>" +
+      r.special.map(function(s){ return "<li>" + s + "</li>"; }).join("") + "</ul>" +
+      '<button type="button" class="close-btn">閉じる</button>';
+    return html;
+  }
+
+  function el(tag, cls, html){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html !== undefined) e.innerHTML = html;
+    return e;
+  }
+
+  function buildEraPage(gameId, section){
+    var cfg = CFG[gameId], engine = ENGINES[gameId];
+    var id = function(s){ return gameId + "-" + s; };
+    var ctl = {
+      gameId:gameId, cfg:cfg, engine:engine,
+      mode:"bot", diff:"normal", playerSide:1, viewSide:1,
+      st:engine.init(), history:[], selected:null, legalCache:[],
+      over:false, winner:null, busy:false, hintMove:null, gen:0,
+      cursor:{ r:engine.rows - 1, c:Math.floor(engine.cols / 2) },
+      scores:{ bot:{you:0,bot:0,draw:0}, "2p":{you:0,bot:0,draw:0} },
+      cells:[]
+    };
+    section.className = "page era era-" + gameId;
+    section.id = "page-" + gameId;
+
+    var sysbar = el("div", "sysbar",
+      "<span>SYS // " + cfg.plate + '</span><span class="sysbar-mid">' + cfg.era +
+      '</span><span class="pwr">PWR <span class="pwr-dot" aria-hidden="true"></span></span>');
+    section.appendChild(sysbar);
+    var top = el("div", "top",
+      '<div><div class="plate">' + cfg.plate + "</div><h1>" + cfg.title + "</h1>" +
+      '<p class="era-sub">' + cfg.sub + "</p></div>" +
+      '<div class="spec-box"><div class="plate">SPEC</div><div class="spec">' + cfg.spec + "</div></div>");
+    section.appendChild(top);
+
+    var lamps = el("div", "annunciator");
+    lamps.setAttribute("aria-hidden", "true");
+    var lampEls = {};
+    [["side1", cfg.sideEN[1] + " TURN", cfg.sideNames[1] + "の番"],
+     ["side2", cfg.sideEN[2] + " TURN", cfg.sideNames[2] + "の番"],
+     ["check", "CHECK", cfg.checkWord],
+     ["final", "FINAL", "決着"]].forEach(function(L){
+      var lamp = el("div", "lamp",
+        '<span class="en">' + L[1] + '</span><span class="jp">' + L[2] + "</span>");
+      lamps.appendChild(lamp);
+      lampEls[L[0]] = lamp;
+    });
+    section.appendChild(lamps);
+
+    var score = el("div", "score");
+    score.setAttribute("aria-label", "勝敗");
+    score.innerHTML =
+      '<div class="side" id="' + id("side1") + '"><span class="mini-disc you" aria-hidden="true"></span>' +
+      '<span class="name" id="' + id("name1") + '"></span><span class="first-badge">先手</span>' +
+      '<span class="num" id="' + id("score1") + '">0</span></div>' +
+      '<div class="draws">引分 DRAW<br /><span class="num" id="' + id("scoreDraw") + '">0</span></div>' +
+      '<div class="side bot" id="' + id("side2") + '"><span class="num" id="' + id("score2") + '">0</span>' +
+      '<span class="first-badge">先手</span><span class="name" id="' + id("name2") + '"></span>' +
+      '<span class="mini-disc bot" aria-hidden="true"></span></div>' +
+      '<div class="rate"><div class="rate-head"><span class="rate-label" id="' + id("rateLabel") +
+      '">戦績勝率<small>RECORD</small></span><span class="rate-pct empty" id="' + id("ratePct") +
+      '">--%</span><span class="rate-detail" id="' + id("rateDetail") + '">まだ対局なし</span></div>' +
+      '<div class="rate-track"><div class="rate-you" id="' + id("rateYou") + '"></div>' +
+      '<div class="rate-bot" id="' + id("rateBot") + '"></div><div class="rate-mid" aria-hidden="true"></div></div>' +
+      '<div class="rate-scale" aria-hidden="true"><span style="left:0">0</span><span style="left:25%">25</span>' +
+      '<span style="left:50%">50</span><span style="left:75%">75</span><span style="left:100%">100</span></div>' +
+      '<div class="rate-ends" aria-hidden="true"><span class="you" id="' + id("rateEnd1") + '"></span>' +
+      '<span class="mid">CENTER 50%</span><span class="bot" id="' + id("rateEnd2") + '"></span></div></div>';
+    section.appendChild(score);
+
+    var status = el("div", "status",
+      '<span class="msg-plate" aria-hidden="true">MSG</span><span id="' + id("statusText") +
+      '"></span><span class="thinking" aria-hidden="true"><i></i><i></i><i></i></span>');
+    status.id = id("status");
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    section.appendChild(status);
+
+    var position = el("section", "position",
+      '<div class="pos-head"><span class="pos-label">形勢<small>POSITION</small></span>' +
+      '<span class="pos-pct you" id="' + id("posPct1") + '">50%</span>' +
+      '<span class="pos-verdict" id="' + id("posVerdict") + '">互角</span>' +
+      '<span class="pos-pct bot" id="' + id("posPct2") + '">50%</span></div>' +
+      '<div class="pos-track"><div class="pos-you" id="' + id("posYou") + '"></div>' +
+      '<div class="pos-bot" id="' + id("posBot") + '"></div><div class="pos-mid" aria-hidden="true"></div>' +
+      '<div class="pos-needle" id="' + id("posNeedle") + '" aria-hidden="true"></div></div>' +
+      '<div class="pos-ends" aria-hidden="true"><span class="you" id="' + id("posEnd1") +
+      '"></span><span class="mid">50</span><span class="bot" id="' + id("posEnd2") + '"></span></div>');
+    position.setAttribute("aria-label", "形勢メーター");
+    section.appendChild(position);
+
+    var trayTop = null, trayBottom = null;
+    if (gameId === "shogi"){
+      trayTop = el("div", "hand-tray"); trayTop.id = id("trayTop");
+      section.appendChild(trayTop);
+    }
+
+    var boardWrap = el("div", "board-wrap");
+    var stage = el("div", "stage",
+      '<div class="mfd-head" aria-hidden="true"><span>' + cfg.mfd +
+      '</span><span class="rec"><span class="rec-dot" aria-hidden="true"></span>LIVE</span></div>' +
+      '<span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span>' +
+      '<span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>');
+    var boardEl = el("div", "era-board");
+    var cellsEl = el("div", "era-cells");
+    cellsEl.style.gridTemplateColumns = "repeat(" + engine.cols + ",1fr)";
+    boardEl.appendChild(cellsEl);
+    if (gameId === "xiangqi"){
+      var river = el("div", "xq-river", "<span>楚河</span><span>漢界</span>");
+      river.setAttribute("aria-hidden", "true");
+      boardEl.appendChild(river);
+      // palace diagonals (top and bottom), drawn as flat SVG lines
+      [[0, 0], [70, 0]].forEach(function(pos){
+        var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("class", "xq-palace");
+        svg.setAttribute("viewBox", "0 0 100 100");
+        svg.setAttribute("preserveAspectRatio", "none");
+        svg.style.left = (3 / 9 * 100) + "%";
+        svg.style.width = (3 / 9 * 100) + "%";
+        svg.style.top = pos[0] + "%";
+        svg.style.height = "30%";
+        svg.innerHTML = '<path d="M16 16 L84 84 M84 16 L16 84" stroke="#4a4232" stroke-width="2" fill="none"/>';
+        boardEl.appendChild(svg);
+      });
+    }
+    stage.appendChild(boardEl);
+    boardWrap.appendChild(stage);
+    var rail = el("div", "side-rail");
+    var restartBtn = el("button", "restart-rail", "最初から");
+    restartBtn.type = "button";
+    rail.appendChild(restartBtn);
+    boardWrap.appendChild(rail);
+    section.appendChild(boardWrap);
+
+    if (gameId === "shogi"){
+      trayBottom = el("div", "hand-tray"); trayBottom.id = id("trayBottom");
+      section.appendChild(trayBottom);
+    }
+    var capturedRow = null;
+    if (gameId !== "shogi"){
+      capturedRow = el("div", "captured-row");
+      capturedRow.id = id("captured");
+      section.appendChild(capturedRow);
+    }
+
+    var controls = el("section", "controls");
+    controls.setAttribute("aria-label", "設定と操作");
+    function ctlRow(label, sub, segId, buttons, rowCls){
+      var row = el("div", "ctl-row" + (rowCls ? " " + rowCls : ""));
+      var lab = el("span", "ctl-label", label + "<small>" + sub + "</small>");
+      lab.id = id(segId + "Label");
+      var seg = el("div", "seg");
+      seg.id = id(segId);
+      seg.setAttribute("role", "group");
+      seg.setAttribute("aria-labelledby", lab.id);
+      buttons.forEach(function(b){
+        var btn = el("button", "", b[1]);
+        btn.type = "button";
+        btn.setAttribute("data-val", b[0]);
+        btn.setAttribute("aria-pressed", b[2] ? "true" : "false");
+        seg.appendChild(btn);
+      });
+      row.appendChild(lab);
+      row.appendChild(seg);
+      controls.appendChild(row);
+      return seg;
+    }
+    var modeSeg = ctlRow("モード", "PLAY MODE", "modeSeg",
+      [["bot", "BOT対決", true], ["2p", "2PLAYER", false]]);
+    var sideSeg = ctlRow("あなたの駒", "YOUR SIDE", "sideSeg",
+      [["1", gameId === "shogi" ? cfg.sideNames[1] : cfg.sideNames[1] + "（先手）", true],
+       ["2", gameId === "shogi" ? cfg.sideNames[2] : cfg.sideNames[2] + "（後手）", false]]);
+    var diffSeg = ctlRow("BOTの強さ", "BOT LEVEL", "diffSeg",
+      [["weak", "よわい", false], ["normal", "ふつう", true], ["strong", "つよい", false]], "diff-row");
+    var actions = el("div", "actions");
+    var rulesBtn = el("button", "", "ルール説明"); rulesBtn.type = "button";
+    var hintBtn = el("button", "", "ヒント"); hintBtn.type = "button";
+    var undoBtn = el("button", "", "一手戻す"); undoBtn.type = "button";
+    var soundBtn = el("button", "", "音 ON"); soundBtn.type = "button";
+    soundBtn.setAttribute("aria-pressed", "true");
+    soundBtn.className = "era-sound-btn";
+    [rulesBtn, hintBtn, undoBtn, soundBtn].forEach(function(b){ actions.appendChild(b); });
+    controls.appendChild(actions);
+    section.appendChild(controls);
+
+    var movesEl = el("p", "moves", "手順 —");
+    movesEl.id = id("moves");
+    section.appendChild(movesEl);
+    var helpEl = el("p", "help", cfg.help);
+    section.appendChild(helpEl);
+
+    // board cells
+    for (var r = 0; r < engine.rows; r++){
+      ctl.cells.push([]);
+      for (var c = 0; c < engine.cols; c++){
+        (function(row, col){
+          var cell = el("button", "era-cell");
+          cell.type = "button";
+          cell.addEventListener("click", function(){ onCell(row, col); });
+          cellsEl.appendChild(cell);
+          ctl.cells[row].push(cell);
+        })(r, c);
+      }
+    }
+
+    function $(s){ return document.getElementById(id(s)); }
+    function bottomSide(){ return ctl.mode === "bot" ? ctl.playerSide : ctl.viewSide; }
+    function is2P(){ return ctl.mode === "2p"; }
+    function humanTurn(){
+      return !ctl.over && (is2P() || ctl.st.turn === ctl.playerSide);
+    }
+    function sideLabel(side){
+      var base = cfg.sideNames[side];
+      if (is2P()) return base;
+      return base + "（" + (side === ctl.playerSide ? "あなた" : "BOT") + "）";
+    }
+    function setStatus(text, thinking){
+      $( "statusText").textContent = text;
+      status.classList.toggle("is-thinking", !!thinking);
+    }
+    function turnStatus(){
+      var t = sideLabel(ctl.st.turn) + "の番";
+      if (is2P()) t += " — スマホを渡して";
+      if (engine.inCheck(ctl.st, ctl.st.turn)) t += "。" + cfg.checkWord + "がかかってる";
+      return t;
+    }
+    function refreshLegal(){
+      ctl.legalCache = ctl.over ? [] : engine.legal(ctl.st, ctl.st.turn);
+    }
+    function destMoves(){
+      if (!ctl.selected) return [];
+      return ctl.legalCache.filter(function(m){
+        if (ctl.selected.hand) return m.drop && m.piece === ctl.selected.hand;
+        return !m.drop && m.fr === ctl.selected.r && m.fc === ctl.selected.c;
+      });
+    }
+    function posKeyOf(st){
+      if (gameId === "chess") return engine.posKey(st);
+      var s = st.turn + "|";
+      for (var r = 0; r < engine.rows; r++) for (var c = 0; c < engine.cols; c++){
+        var p = st.board[r][c];
+        s += p ? p.t + p.s + "," : ".";
+      }
+      if (st.hands) s += JSON.stringify(st.hands);
+      return s;
+    }
+    function repetitionCount(){
+      var key = posKeyOf(ctl.st), n = 1;
+      ctl.history.forEach(function(h){ if (posKeyOf(h.st) === key) n++; });
+      return n;
+    }
+
+    function render(){
+      var flip = bottomSide() === 2;
+      var dests = {};
+      destMoves().forEach(function(m){
+        var k = m.tr + "," + m.tc;
+        if (!dests[k] || m.capture) dests[k] = m;
+      });
+      var last = ctl.history[ctl.history.length - 1];
+      var checkSide = !ctl.over && engine.inCheck(ctl.st, ctl.st.turn) ? ctl.st.turn : null;
+      var kingSq = checkSide ? engine.kingPos(ctl.st.board, checkSide) : null;
+      if (ctl.over && ctl.winner){
+        var lk = engine.kingPos(ctl.st.board, other(ctl.winner));
+        kingSq = lk;
+      }
+      for (var r = 0; r < engine.rows; r++) for (var c = 0; c < engine.cols; c++){
+        var cell = ctl.cells[r][c];
+        var dr = flip ? engine.rows - 1 - r : r;
+        var dc = flip ? engine.cols - 1 - c : c;
+        cell.style.order = dr * engine.cols + dc;
+        var cls = "era-cell";
+        if (gameId === "chess") cls += (r + c) % 2 === 0 ? " light" : " dark";
+        if (gameId === "xiangqi"){
+          if (dc === 0) cls += " edge-l";
+          if (dc === engine.cols - 1) cls += " edge-r";
+          if (dr === 0) cls += " edge-t";
+          if (dr === engine.rows - 1) cls += " edge-b";
+          var topRiverRow = flip ? 5 : 4, botRiverRow = flip ? 4 : 5;
+          if (r === topRiverRow) cls += " river-top";
+          if (r === botRiverRow) cls += " river-bot";
+        }
+        if (ctl.selected && !ctl.selected.hand &&
+            ctl.selected.r === r && ctl.selected.c === c) cls += " sel";
+        else if (last && !last.move.drop &&
+            ((last.move.fr === r && last.move.fc === c) ||
+             (last.move.tr === r && last.move.tc === c))) cls += " last";
+        if (ctl.hintMove){
+          if (!ctl.hintMove.drop && ctl.hintMove.fr === r && ctl.hintMove.fc === c) cls += " hint-from";
+          if (ctl.hintMove.tr === r && ctl.hintMove.tc === c) cls += " hint-to";
+        }
+        if (kingSq && kingSq.r === r && kingSq.c === c)
+          cls += ctl.over && ctl.winner ? " decision" : " check";
+        if (ctl.cursor.r === r && ctl.cursor.c === c && humanTurn() && !ctl.busy)
+          cls += " cursor";
+        cell.className = cls;
+        var p = ctl.st.board[r][c];
+        var html = p ? pieceHTML(gameId, p, bottomSide()) : "";
+        var dm = dests[r + "," + c];
+        if (dm && humanTurn() && !ctl.busy)
+          html += '<span class="mark ' + (dm.capture ? "capture" : "move") + '"></span>';
+        var coord = "";
+        if (gameId === "chess"){
+          if (dc === 0) coord = String(8 - r);
+          if (dr === engine.rows - 1) coord = "abcdefgh"[c] + coord;
+        } else if (gameId === "shogi"){
+          if (dr === 0) coord = String(9 - c);
+          if (dc === engine.cols - 1) coord += "一二三四五六七八九"[r];
+        } else if (gameId === "xiangqi"){
+          if (dr === engine.rows - 1) coord = String(c + 1);
+        }
+        if (coord) html += '<span class="coord" aria-hidden="true">' + coord + "</span>";
+        cell.innerHTML = html;
+        cell.setAttribute("aria-label",
+          coordLabel(r, c) + (p ? " " + sideLabel(p.s) + "の" + engine.pieceName(p) : " 空き") +
+          (dm ? (dm.capture ? "（取れる）" : "（行ける）") : ""));
+        cell.disabled = ctl.busy || ctl.over || !humanTurn();
+      }
+      // lamps
+      lampEls.side1.className = "lamp" + (!ctl.over && ctl.st.turn === 1 ? " lit-a" : "");
+      lampEls.side2.className = "lamp" + (!ctl.over && ctl.st.turn === 2 ? " lit-b" : "");
+      lampEls.check.className = "lamp" + (checkSide ? " lit-warn" : "");
+      lampEls.final.className = "lamp" + (ctl.over ? " lit-decision" : "");
+      // score / names
+      var sc = ctl.scores[ctl.mode];
+      $("name1").textContent = sideLabel(1);
+      $("name2").textContent = sideLabel(2);
+      $("score1").textContent = sc.you;
+      $("score2").textContent = sc.bot;
+      $("scoreDraw").textContent = sc.draw;
+      $("side1").classList.toggle("active", !ctl.over && ctl.st.turn === 1);
+      $("side2").classList.toggle("active", !ctl.over && ctl.st.turn === 2);
+      $("side1").classList.toggle("is-first", true);
+      $("side2").classList.toggle("is-first", false);
+      // rate (side1 perspective)
+      var decisive = sc.you + sc.bot, total = decisive + sc.draw;
+      var pctEl = $("ratePct");
+      if (!decisive){
+        pctEl.textContent = "--%";
+        pctEl.className = "rate-pct empty";
+        $("rateYou").style.width = "0%";
+        $("rateBot").style.width = "0%";
+        $("rateDetail").textContent = total ? "引分のみ" : "まだ対局なし";
+      } else {
+        var pct = Math.round(sc.you / decisive * 100);
+        pctEl.textContent = pct + "%";
+        pctEl.className = "rate-pct";
+        $("rateYou").style.width = pct + "%";
+        $("rateBot").style.width = (100 - pct) + "%";
+        $("rateDetail").textContent = sc.you + "勝 " + sc.bot + "敗" +
+          (sc.draw ? " " + sc.draw + "分" : "");
+      }
+      $("rateLabel").innerHTML = cfg.sideNames[1] + "勝率<small>RECORD</small>";
+      $("rateEnd1").textContent = sideLabel(1);
+      $("rateEnd2").textContent = sideLabel(2);
+      // position meter (side1 perspective)
+      var posPct;
+      if (ctl.over && ctl.winner) posPct = ctl.winner === 1 ? 100 : 0;
+      else if (ctl.over) posPct = 50;
+      else {
+        var ev = engine.evaluate(ctl.st, 1);
+        posPct = Math.round(50 + 46 * Math.tanh(ev / cfg.evalScale));
+        posPct = Math.max(2, Math.min(98, posPct));
+      }
+      $("posPct1").textContent = posPct + "%";
+      $("posPct2").textContent = (100 - posPct) + "%";
+      $("posYou").style.width = posPct + "%";
+      $("posBot").style.width = (100 - posPct) + "%";
+      $("posNeedle").style.left = posPct + "%";
+      var diff = posPct - 50;
+      var verdict = ctl.over
+        ? (ctl.winner ? sideLabel(ctl.winner) + "の勝ち" : "引き分け")
+        : Math.abs(diff) < 6 ? "互角"
+        : Math.abs(diff) < 16 ? (diff > 0 ? cfg.sideNames[1] + "やや優勢" : cfg.sideNames[2] + "やや優勢")
+        : Math.abs(diff) < 32 ? (diff > 0 ? cfg.sideNames[1] + "優勢" : cfg.sideNames[2] + "優勢")
+        : (diff > 0 ? cfg.sideNames[1] + "勝勢" : cfg.sideNames[2] + "勝勢");
+      $("posVerdict").textContent = verdict;
+      $("posEnd1").textContent = sideLabel(1) + "が勝つ確率（推定）";
+      $("posEnd2").textContent = sideLabel(2);
+      // moves
+      movesEl.innerHTML = ctl.history.length
+        ? "手順 <b>" + ctl.history.map(function(h, i){
+            return (i % 2 === 0 ? (Math.floor(i / 2) + 1) + ". " : "") + h.notation;
+          }).join(" ") + "</b>"
+        : "手順 —";
+      // trays / captured
+      if (gameId === "shogi") renderTrays();
+      else renderCaptured();
+      undoBtn.disabled = ctl.busy || !ctl.history.length;
+      hintBtn.disabled = ctl.busy || ctl.over || !humanTurn();
+      section.classList.toggle("mode-2p", is2P());
+    }
+    function coordLabel(r, c){
+      if (gameId === "chess") return "abcdefgh"[c] + (8 - r);
+      if (gameId === "shogi") return (9 - c) + "筋" + "一二三四五六七八九"[r] + "段";
+      return (c + 1) + "列・" + (r + 1) + "行目";
+    }
+    function renderTrays(){
+      var bottom = bottomSide(), top = other(bottom);
+      [[trayTop, top], [trayBottom, bottom]].forEach(function(pair){
+        var tray = pair[0], side = pair[1];
+        tray.innerHTML = "";
+        var lab = el("span", "tray-label", sideLabel(side) + "の持ち駒");
+        tray.appendChild(lab);
+        var hand = ctl.st.hands[side] || {};
+        var order = ["R","B","G","S","N","L","P"];
+        var any = false;
+        order.forEach(function(t){
+          if (!hand[t]) return;
+          any = true;
+          var btn = el("button", "hand-piece" +
+            (ctl.selected && ctl.selected.hand === t && side === ctl.st.turn ? " sel" : ""));
+          btn.type = "button";
+          btn.innerHTML = pieceHTML("shogi", { t:t, s:side }, bottom) +
+            (hand[t] > 1 ? '<span class="cnt">' + hand[t] + "</span>" : "");
+          btn.setAttribute("aria-label", sideLabel(side) + "の持ち駒 " +
+            engine.pieceName({ t:t, s:side }) + " " + hand[t] + "枚");
+          btn.disabled = ctl.busy || ctl.over || !humanTurn() || side !== ctl.st.turn;
+          btn.addEventListener("click", function(){ onHand(t); });
+          tray.appendChild(btn);
+        });
+        if (!any) tray.appendChild(el("span", "tray-empty", "なし"));
+      });
+    }
+    function renderCaptured(){
+      var bySide = { 1:[], 2:[] };
+      ctl.history.forEach(function(h){
+        if (h.move.capture) bySide[h.mover].push(h.move.capture);
+      });
+      function label(t, capturer){
+        if (gameId === "chess") return t.toUpperCase();
+        return XQ_KANJI[other(capturer)][t];
+      }
+      capturedRow.innerHTML = [1,2].map(function(side){
+        var pieces = bySide[side].map(function(t){ return label(t, side); }).join(" ");
+        return '<div class="cap-box"><b>' + sideLabel(side) + "が取った駒</b> " +
+          '<span class="cap-pieces">' + (pieces || "—") + "</span></div>";
+      }).join("");
+    }
+
+    function finishIfOver(){
+      var legalNext = engine.legal(ctl.st, ctl.st.turn);
+      var inCheckNow = engine.inCheck(ctl.st, ctl.st.turn);
+      var sc = ctl.scores[ctl.mode];
+      function endGame(winner, text){
+        ctl.over = true;
+        ctl.winner = winner;
+        if (winner === 1) sc.you++;
+        else if (winner === 2) sc.bot++;
+        else sc.draw++;
+        setStatus(text);
+        if (!is2P() && winner === ctl.playerSide) sndEraWin();
+        else if (!is2P() && winner) sndEraLose();
+        else if (winner) sndEraWin();
+        render();
+        return true;
+      }
+      if (!legalNext.length){
+        if (gameId === "chess" && !inCheckNow)
+          return endGame(null, "ステイルメイト。引き分け。");
+        var winner = other(ctl.st.turn);
+        var word = gameId === "chess" ? "チェックメイト" : gameId === "shogi" ? "詰み" : "詰み";
+        if (!inCheckNow && gameId === "xiangqi") word = "困斃（合法手なし）";
+        return endGame(winner, word + "。" + sideLabel(winner) + "の勝ち。");
+      }
+      if (gameId === "chess" && engine.insufficient(ctl.st))
+        return endGame(null, "駒不足。引き分け。");
+      if (gameId === "chess" && (ctl.st.x.half || 0) >= 100)
+        return endGame(null, "50手ルール。引き分け。");
+      if (repetitionCount() >= cfg.repeatLimit)
+        return endGame(null, (gameId === "shogi" ? "千日手" : "同一局面の繰り返し") + "。引き分け。");
+      return false;
+    }
+
+    function doMove(move){
+      var mover = ctl.st.turn;
+      var prev = ctl.history.length ? ctl.history[ctl.history.length - 1].move : null;
+      var notation = engine.notation(ctl.st, move, prev);
+      ctl.history.push({ st:cloneState(ctl.st), move:move, notation:notation, mover:mover });
+      ctl.st = engine.apply(ctl.st, move);
+      ctl.selected = null;
+      ctl.hintMove = null;
+      sndEraMove(!!move.capture);
+      refreshLegal();
+      if (finishIfOver()) return;
+      if (engine.inCheck(ctl.st, ctl.st.turn)) sndEraCheck();
+      setStatus(turnStatus(), !is2P() && ctl.st.turn !== ctl.playerSide);
+      render();
+      scheduleBot();
+    }
+    function scheduleBot(){
+      if (is2P() || ctl.over || ctl.st.turn === ctl.playerSide) return;
+      ctl.busy = true;
+      setStatus(sideLabel(ctl.st.turn) + "の番", true);
+      render();
+      var gen = ctl.gen;
+      setTimeout(function(){
+        if (gen !== ctl.gen) return;
+        var move = chooseMove(engine, ctl.st, ctl.diff);
+        ctl.busy = false;
+        if (move) doMove(move);
+        else render();
+      }, 380);
+    }
+    function onCell(r, c){
+      if (ctl.busy || ctl.over || !humanTurn()) return;
+      ctl.cursor = { r:r, c:c };
+      var candidates = destMoves().filter(function(m){ return m.tr === r && m.tc === c; });
+      if (candidates.length){
+        if (candidates.length > 1){ openPromoPicker(candidates); return; }
+        doMove(candidates[0]);
+        return;
+      }
+      var p = ctl.st.board[r][c];
+      if (p && p.s === ctl.st.turn){
+        ctl.selected = { r:r, c:c };
+        ctl.hintMove = null;
+        var n = destMoves().length;
+        setStatus(engine.pieceName(p) + "を選択。印のマスへ行ける（" + n + "手）。枠は駒を取れるマス。");
+        eraBeep(660, 0.06, "sine", 0.04);
+        render();
+      } else {
+        ctl.selected = null;
+        setStatus(turnStatus());
+        render();
+      }
+    }
+    function onHand(t){
+      if (ctl.busy || ctl.over || !humanTurn()) return;
+      ctl.selected = { hand:t };
+      ctl.hintMove = null;
+      var n = destMoves().length;
+      setStatus(engine.pieceName({ t:t, s:ctl.st.turn }) + "を持ち駒から打つ。印のマスへ打てる（" + n + "か所）。");
+      eraBeep(660, 0.06, "sine", 0.04);
+      render();
+    }
+    function openPromoPicker(candidates){
+      var html;
+      if (gameId === "chess"){
+        html = '<p class="sheet-sub">PROMOTION</p><h2>どの駒に成る？</h2>' +
+          '<div class="promo-row">' + candidates.map(function(m, i){
+            return '<button type="button" class="promo-btn" data-i="' + i + '" aria-label="' +
+              engine.pieceName({ t:m.promo, s:ctl.st.turn }) + '">' +
+              pieceHTML("chess", { t:m.promo, s:ctl.st.turn }, bottomSide()) + "</button>";
+          }).join("") + "</div>" +
+          '<button type="button" class="close-btn">やめる</button>';
+      } else {
+        var promo = candidates.filter(function(m){ return m.promo; })[0];
+        var plain = candidates.filter(function(m){ return !m.promo; })[0];
+        html = '<p class="sheet-sub">NARI / PROMOTION</p><h2>成りますか？</h2>' +
+          '<div class="promo-row">' +
+          '<button type="button" class="promo-btn promo-wide" data-i="' + candidates.indexOf(promo) + '">成る（' +
+            engine.pieceName({ t:"+" + promo.piece, s:ctl.st.turn }) + "）</button>" +
+          '<button type="button" class="promo-btn promo-wide" data-i="' + candidates.indexOf(plain) + '">成らない</button>' +
+          "</div>" +
+          '<button type="button" class="close-btn">やめる</button>';
+      }
+      openOverlay("era era-" + gameId, html);
+      overlaySheet.querySelectorAll(".promo-btn").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          var m = candidates[Number(btn.getAttribute("data-i"))];
+          closeOverlay();
+          doMove(m);
+        });
+      });
+    }
+    function newGame(){
+      ctl.gen++;
+      ctl.st = engine.init();
+      ctl.history = [];
+      ctl.selected = null;
+      ctl.hintMove = null;
+      ctl.over = false;
+      ctl.winner = null;
+      ctl.busy = false;
+      refreshLegal();
+      setStatus(turnStatus(), !is2P() && ctl.st.turn !== ctl.playerSide);
+      render();
+      scheduleBot();
+    }
+    function undo(){
+      if (ctl.busy || !ctl.history.length) return;
+      var sc = ctl.scores[ctl.mode];
+      if (ctl.over){
+        if (ctl.winner === 1) sc.you = Math.max(0, sc.you - 1);
+        else if (ctl.winner === 2) sc.bot = Math.max(0, sc.bot - 1);
+        else sc.draw = Math.max(0, sc.draw - 1);
+      }
+      var idx;
+      if (is2P()){
+        idx = ctl.history.length - 1;
+      } else {
+        idx = -1;
+        for (var i = ctl.history.length - 1; i >= 0; i--){
+          if (ctl.history[i].st.turn === ctl.playerSide){ idx = i; break; }
+        }
+        if (idx < 0){ render(); return; }
+      }
+      ctl.st = cloneState(ctl.history[idx].st);
+      ctl.history = ctl.history.slice(0, idx);
+      ctl.over = false;
+      ctl.winner = null;
+      ctl.selected = null;
+      ctl.hintMove = null;
+      refreshLegal();
+      setStatus(turnStatus());
+      render();
+    }
+
+    function segWire(seg, fn){
+      seg.addEventListener("click", function(e){
+        var b = e.target.closest("button[data-val]");
+        if (!b) return;
+        seg.querySelectorAll("button").forEach(function(x){
+          x.setAttribute("aria-pressed", x === b ? "true" : "false");
+        });
+        fn(b.getAttribute("data-val"));
+      });
+    }
+    segWire(modeSeg, function(v){
+      ctl.mode = v;
+      document.getElementById(id("sideSegLabel")).innerHTML =
+        (v === "bot" ? "あなたの駒" : "下側の駒") + "<small>" +
+        (v === "bot" ? "YOUR SIDE" : "VIEW SIDE") + "</small>";
+      newGame();
+    });
+    segWire(sideSeg, function(v){
+      if (is2P()){ ctl.viewSide = Number(v); render(); }
+      else { ctl.playerSide = Number(v); newGame(); }
+    });
+    segWire(diffSeg, function(v){ ctl.diff = v; });
+    restartBtn.addEventListener("click", newGame);
+    undoBtn.addEventListener("click", undo);
+    rulesBtn.addEventListener("click", function(){
+      openOverlay("era era-" + gameId, rulesHTML(gameId));
+    });
+    hintBtn.addEventListener("click", function(){
+      if (ctl.busy || ctl.over || !humanTurn()) return;
+      var ranked = rankMoves(engine, ctl.st, gameId === "shogi" ? 2 : 2);
+      if (!ranked.length) return;
+      ctl.hintMove = ranked[0].move;
+      ctl.selected = null;
+      var prev = ctl.history.length ? ctl.history[ctl.history.length - 1].move : null;
+      setStatus("ヒント：" + engine.notation(ctl.st, ctl.hintMove, prev) + " がよさそう。白枠の駒を白枠のマスへ。");
+      eraBeep(880, 0.12, "sine", 0.06);
+      render();
+    });
+    soundBtn.addEventListener("click", function(){
+      eraSoundOn = !eraSoundOn;
+      document.querySelectorAll(".era-sound-btn").forEach(function(b){
+        b.textContent = eraSoundOn ? "音 ON" : "音 OFF";
+        b.setAttribute("aria-pressed", eraSoundOn ? "true" : "false");
+      });
+      if (eraSoundOn) eraBeep(660, 0.1, "sine", 0.06);
+    });
+
+    ctl.newGame = newGame;
+    ctl.onCell = onCell;
+    ctl.render = render;
+    ctl.humanTurn = humanTurn;
+    newGame();
+    return ctl;
+  }
+
+  /* ================= page switching ================= */
+  var eraControllers = {};
+  function initEraPages(){
+    var main = document.querySelector("main");
+    var classic = document.getElementById("page-classic");
+    if (!main || !classic) return;
+    var nav = el("nav", "pagenav");
+    nav.setAttribute("aria-label", "盤の切り替え");
+    var pages = [
+      ["classic", "三種盤", "HUD盤"],
+      ["chess", "チェス", "15世紀欧州"],
+      ["shogi", "将棋", "平安時代"],
+      ["xiangqi", "シャンチー", "宋の時代"]
+    ];
+    var sections = { classic:classic };
+    pages.forEach(function(pg){
+      var btn = el("button", "", pg[1] + "<small>" + pg[2] + "</small>");
+      btn.type = "button";
+      btn.setAttribute("data-page", pg[0]);
+      btn.setAttribute("aria-pressed", pg[0] === "classic" ? "true" : "false");
+      btn.addEventListener("click", function(){ switchPage(pg[0]); });
+      nav.appendChild(btn);
+    });
+    main.insertBefore(nav, classic);
+    ["chess", "shogi", "xiangqi"].forEach(function(gameId){
+      var section = document.createElement("section");
+      main.appendChild(section);
+      eraControllers[gameId] = buildEraPage(gameId, section);
+      sections[gameId] = section;
+    });
+    document.body.dataset.page = "classic";
+    var classicRulesBtn = document.getElementById("rulesBtnClassic");
+    if (classicRulesBtn){
+      classicRulesBtn.addEventListener("click", function(){
+        var t = document.getElementById("title");
+        var help = document.getElementById("help");
+        openOverlay("", '<p class="sheet-sub">RULES / 三種盤</p><h2>' +
+          (t ? t.textContent : "ルール") + 'のルール</h2><p>' +
+          (help ? help.innerHTML : "") + "</p>" +
+          "<h3>補助表示</h3><p>オセロは置けるマスに水色の点、四目並べは選んだ列のハイライトと落下位置のゴースト、" +
+          "五目並べは選択中のマスの枠が出ます。迷ったら「ヒント」でおすすめの一手を表示します。</p>" +
+          '<button type="button" class="close-btn">閉じる</button>');
+      });
+    }
+    function switchPage(page){
+      document.body.dataset.page = page;
+      Object.keys(sections).forEach(function(k){
+        sections[k].classList.toggle("active", k === page);
+      });
+      nav.querySelectorAll("button").forEach(function(b){
+        b.setAttribute("aria-pressed",
+          b.getAttribute("data-page") === page ? "true" : "false");
+      });
+      if (page === "classic"){
+        var t = document.getElementById("title");
+        if (t) document.title = t.textContent;
+      } else {
+        document.title = CFG[page].title + "（" + CFG[page].era + "）";
+        eraControllers[page].render();
+      }
+      document.dispatchEvent(new CustomEvent("pagechange", { detail:page }));
+      window.scrollTo(0, 0);
+    }
+    document.addEventListener("keydown", function(e){
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      var page = document.body.dataset.page;
+      if (!eraControllers[page] || overlayOpen()) return;
+      var ctl = eraControllers[page];
+      if (ctl.busy || ctl.over || !ctl.humanTurn()) return;
+      var flip = (ctl.mode === "bot" ? ctl.playerSide : ctl.viewSide) === 2;
+      var dr = 0, dc = 0;
+      if (e.key === "ArrowLeft") dc = flip ? 1 : -1;
+      else if (e.key === "ArrowRight") dc = flip ? -1 : 1;
+      else if (e.key === "ArrowUp") dr = flip ? 1 : -1;
+      else if (e.key === "ArrowDown") dr = flip ? -1 : 1;
+      else if (e.key === "Enter" || e.key === " "){
+        if (document.activeElement && document.activeElement.tagName === "BUTTON" &&
+            !document.activeElement.classList.contains("era-cell")) return;
+        ctl.onCell(ctl.cursor.r, ctl.cursor.c);
+        e.preventDefault();
+        return;
+      } else return;
+      ctl.cursor.r = Math.max(0, Math.min(ctl.engine.rows - 1, ctl.cursor.r + dr));
+      ctl.cursor.c = Math.max(0, Math.min(ctl.engine.cols - 1, ctl.cursor.c + dc));
+      ctl.render();
+      e.preventDefault();
+    });
+  }
+  if (typeof document !== "undefined"){
+    if (document.readyState === "loading")
+      document.addEventListener("DOMContentLoaded", initEraPages);
+    else initEraPages();
+  }
+})();
+
 </script>
 </body>
 </html>

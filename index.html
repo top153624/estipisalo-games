@@ -6,6 +6,11 @@
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>6盤</title>
+<meta name="description" content="6盤 — 四目並べ・五目並べ・オセロ・チェス・将棋・シャンチー、6つの盤ゲーム" />
+<meta property="og:title" content="6盤" />
+<meta property="og:description" content="四目並べ・五目並べ・オセロ・チェス・将棋・シャンチー、6つの盤ゲーム" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet" />
@@ -244,6 +249,7 @@
   .disc.bot.placed{transform:scale(1);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18), 0 2px 0 rgba(0,0,0,.5)}
   .disc.placed::after{content:"";position:absolute;inset:17%;border-radius:50%;
     border:2px solid rgba(0,0,0,.2);box-shadow:inset 0 2px 0 rgba(255,255,255,.4)}
+  .disc.last{box-shadow:0 0 0 3px #fff, inset 0 -5px 0 rgba(0,0,0,.18), 0 2px 0 rgba(0,0,0,.5)}
   .disc.last::before{content:"";position:absolute;left:50%;top:50%;width:16%;aspect-ratio:1;border-radius:50%;
     transform:translate(-50%,-50%);background:rgba(4,10,18,.65);z-index:1;
     box-shadow:0 0 0 2px rgba(255,255,255,.75)}
@@ -264,6 +270,12 @@
   .falling.you{background:var(--you);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)}
   .falling.bot{background:var(--bot);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)}
   .falling::after{content:"";position:absolute;inset:17%;border-radius:50%;border:2px solid rgba(0,0,0,.2)}
+  /* afterimage: trail ghosts + landing echo */
+  .trail{position:absolute;border-radius:50%;pointer-events:none;z-index:2;opacity:0}
+  .trail.you{background:var(--you)}
+  .trail.bot{background:var(--bot)}
+  .echo-ring{position:absolute;border-radius:50%;pointer-events:none;z-index:3;
+    border:3px solid #fff;opacity:0}
   .col-btns,.cell-btns{position:absolute;left:0;right:0;top:0;bottom:0;z-index:4;display:grid}
   .col-btns{display:none}
   body.game-connect .col-btns{display:grid}
@@ -564,7 +576,14 @@
   .era-cell .mark.capture{display:block;width:92%;background:transparent;
     border:3px solid var(--e-accent2);opacity:.95}
   .era-cell.sel{box-shadow:inset 0 0 0 3px var(--e-accent);z-index:2}
-  .era-cell.last{box-shadow:inset 0 0 0 3px rgba(255,255,255,.55)}
+  .era-cell.last-from{box-shadow:inset 0 0 0 3px rgba(255,255,255,.4),inset 0 0 0 6px rgba(0,0,0,.18)}
+  .era-cell.last-to{box-shadow:inset 0 0 0 3px var(--e-accent),inset 0 0 0 6px rgba(255,255,255,.7)}
+  /* afterimage: fading piece ghosts along the move path + arrival echo */
+  .era-ghost{position:absolute;pointer-events:none;z-index:4;opacity:0;
+    display:flex;align-items:center;justify-content:center}
+  .era-ghost .era-piece{width:100%}
+  .era-echo{position:absolute;pointer-events:none;z-index:4;opacity:0;
+    border:3px solid var(--e-accent);border-radius:50%}
   .era-cell.hint-from{box-shadow:inset 0 0 0 3px #fff}
   .era-cell.hint-to{box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 6px var(--e-accent2)}
   .era-cell.check{box-shadow:inset 0 0 0 3px #c22e2e}
@@ -1685,6 +1704,39 @@
     else startTimer();
   }
 
+  function clearAfterimage(){
+    boardEl.querySelectorAll(".trail,.echo-ring").forEach(function(e){ e.remove(); });
+  }
+  function spawnEcho(row, col){
+    var bw = boardEl.clientWidth, bh = boardEl.clientHeight;
+    var cellW = bw / COLS, cellH = bh / ROWS, size = cellW * 0.82 * 0.94;
+    var ring = document.createElement("div");
+    ring.className = "echo-ring";
+    ring.style.width = size + "px"; ring.style.height = size + "px";
+    ring.style.left = (col * cellW + (cellW - size) / 2) + "px";
+    ring.style.top = (row * cellH + (cellH - size) / 2) + "px";
+    boardEl.appendChild(ring);
+    var a = ring.animate([
+      { transform: "scale(.55)", opacity: .95, offset: 0 },
+      { transform: "scale(1.05)", opacity: .55, offset: .55 },
+      { transform: "scale(1.45)", opacity: 0, offset: 1 }
+    ], { duration: 460, easing: "steps(6,end)" });
+    a.onfinish = function(){ ring.remove(); };
+  }
+  function spawnTrail(left, top, size, who, delay){
+    var g = document.createElement("div");
+    g.className = "trail " + (who === YOU ? "you" : "bot");
+    g.style.width = size + "px"; g.style.height = size + "px";
+    g.style.left = left + "px"; g.style.top = top + "px";
+    boardEl.appendChild(g);
+    var a = g.animate([
+      { opacity: .5, offset: 0 },
+      { opacity: .28, offset: .5 },
+      { opacity: 0, offset: 1 }
+    ], { duration: 340, delay: delay, easing: "steps(4,end)", fill: "backwards" });
+    a.onfinish = function(){ g.remove(); };
+  }
+
   function place(move, who){
     var row = move.row, col = move.col;
     if (board[row][col]) return;
@@ -1712,6 +1764,7 @@
       }
       history.push({ row: row, col: col, who: who, snap: snap });
       render();
+      if (!reducedMotion) spawnEcho(row, col);
       var wait = game === "othello" && flips.length && !reducedMotion
         ? 190 + flips.length * 35 : 0;
       setTimeout(function(){
@@ -1734,12 +1787,19 @@
       var endTop = row * cellH + (cellH - size) / 2;
       el.style.top = startTop + "px";
       var dist = endTop - startTop;
+      var dur = 110 + row * 32;
       anim = el.animate([
         { transform: "translateY(0px)", offset: 0 },
         { transform: "translateY(" + dist + "px)", offset: 0.82 },
         { transform: "translateY(" + (dist - 7) + "px)", offset: 0.91 },
         { transform: "translateY(" + dist + "px)", offset: 1 }
-      ], { duration: 110 + row * 32, easing: "steps(8,end)" });
+      ], { duration: dur, easing: "steps(8,end)" });
+      // afterimage trail along the fall path
+      for (var ti = 0; ti < 5; ti++){
+        var frac = ti / 5;
+        spawnTrail(col * cellW + (cellW - size) / 2,
+          startTop + dist * frac, size, who, dur * 0.82 * frac);
+      }
     } else {
       el.style.top = (row * cellH + (cellH - size) / 2) + "px";
       anim = el.animate([
@@ -1916,6 +1976,7 @@
   function newGame(){
     gameGen++;
     stopTimer();
+    clearAfterimage();
     applyGameUI();
     buildBoardDOM();
     board = emptyBoard();
@@ -3387,9 +3448,9 @@
         }
         if (ctl.selected && !ctl.selected.hand &&
             ctl.selected.r === r && ctl.selected.c === c) cls += " sel";
+        else if (last && last.move.tr === r && last.move.tc === c) cls += " last-to";
         else if (last && !last.move.drop &&
-            ((last.move.fr === r && last.move.fc === c) ||
-             (last.move.tr === r && last.move.tc === c))) cls += " last";
+            last.move.fr === r && last.move.fc === c) cls += " last-from";
         if (ctl.hintMove){
           if (!ctl.hintMove.drop && ctl.hintMove.fr === r && ctl.hintMove.fc === c) cls += " hint-from";
           if (ctl.hintMove.tr === r && ctl.hintMove.tc === c) cls += " hint-to";
@@ -3577,8 +3638,65 @@
       return false;
     }
 
+    var eraReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function clearGhosts(){
+      boardEl.querySelectorAll(".era-ghost,.era-echo").forEach(function(e){ e.remove(); });
+    }
+    function spawnAfterimage(move, piece){
+      clearGhosts();
+      if (eraReduced || !piece) return;
+      var flip = bottomSide() === 2;
+      function disp(r, c){
+        return { dr: flip ? engine.rows - 1 - r : r,
+                 dc: flip ? engine.cols - 1 - c : c };
+      }
+      function placeGhost(r, c, delay, peak, hold){
+        var d = disp(r, c);
+        var g = el("div", "era-ghost", pieceHTML(gameId, piece, bottomSide()));
+        g.style.left = (d.dc / engine.cols * 100) + "%";
+        g.style.top = (d.dr / engine.rows * 100) + "%";
+        g.style.width = (100 / engine.cols) + "%";
+        g.style.height = (100 / engine.rows) + "%";
+        boardEl.appendChild(g);
+        var a = g.animate([
+          { opacity: peak, offset: 0 },
+          { opacity: peak * 0.55, offset: 0.55 },
+          { opacity: 0, offset: 1 }
+        ], { duration: hold, delay: delay, easing: "steps(5,end)", fill: "backwards" });
+        a.onfinish = function(){ g.remove(); };
+      }
+      if (!move.drop){
+        // origin ghost lingers longest, then trail steps toward the destination
+        placeGhost(move.fr, move.fc, 0, 0.75, 1100);
+        var steps = Math.max(Math.abs(move.tr - move.fr), Math.abs(move.tc - move.fc));
+        var n = Math.min(4, Math.max(0, steps - 1));
+        for (var i = 1; i <= n; i++){
+          var f = i / (n + 1);
+          placeGhost(move.fr + (move.tr - move.fr) * f,
+                     move.fc + (move.tc - move.fc) * f,
+                     90 * i, 0.5 - i * 0.07, 760);
+        }
+      }
+      // arrival echo ring on the destination square
+      var td = disp(move.tr, move.tc);
+      var ring = el("div", "era-echo");
+      ring.style.left = ((td.dc + 0.08) / engine.cols * 100) + "%";
+      ring.style.top = ((td.dr + 0.08) / engine.rows * 100) + "%";
+      ring.style.width = (0.84 / engine.cols * 100) + "%";
+      ring.style.height = (0.84 / engine.rows * 100) + "%";
+      boardEl.appendChild(ring);
+      var ra = ring.animate([
+        { transform: "scale(.55)", opacity: .95, offset: 0 },
+        { transform: "scale(1.05)", opacity: .5, offset: .55 },
+        { transform: "scale(1.4)", opacity: 0, offset: 1 }
+      ], { duration: 520, easing: "steps(6,end)" });
+      ra.onfinish = function(){ ring.remove(); };
+    }
+
     function doMove(move){
       var mover = ctl.st.turn;
+      var movedPiece = move.drop ? { t: move.piece, s: mover }
+        : ctl.st.board[move.fr][move.fc];
       var prev = ctl.history.length ? ctl.history[ctl.history.length - 1].move : null;
       var notation = engine.notation(ctl.st, move, prev);
       ctl.history.push({ st:cloneState(ctl.st), move:move, notation:notation, mover:mover });
@@ -3587,10 +3705,11 @@
       ctl.hintMove = null;
       sndEraMove(!!move.capture);
       refreshLegal();
-      if (finishIfOver()) return;
+      if (finishIfOver()){ spawnAfterimage(move, movedPiece); return; }
       if (engine.inCheck(ctl.st, ctl.st.turn)) sndEraCheck();
       setStatus(turnStatus(), !is2P() && ctl.st.turn !== ctl.playerSide);
       render();
+      spawnAfterimage(move, movedPiece);
       scheduleBot();
     }
     function scheduleBot(){
@@ -3671,6 +3790,7 @@
     }
     function newGame(){
       ctl.gen++;
+      clearGhosts();
       ctl.st = engine.init();
       ctl.history = [];
       ctl.selected = null;
@@ -3685,6 +3805,7 @@
     }
     function undo(){
       if (ctl.busy || !ctl.history.length) return;
+      clearGhosts();
       var sc = ctl.scores[ctl.mode];
       if (ctl.over){
         if (ctl.winner === 1) sc.you = Math.max(0, sc.you - 1);

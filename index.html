@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>四目並べ</title>
+<title>6盤</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet" />
@@ -1881,7 +1881,7 @@
       (is2P() ? " mode-2p" : " mode-bot");
     updateLabels();
     $("title").textContent = g.title;
-    document.title = g.title;
+    document.title = "6盤 — " + g.title;
     $("spec").textContent = g.spec;
     $("drawHub").textContent = g.hub;
     var timerNote = timerOn
@@ -3822,9 +3822,9 @@
       });
       if (page === "classic"){
         var t = document.getElementById("title");
-        if (t) document.title = t.textContent;
+        if (t) document.title = "6盤 — " + t.textContent;
       } else {
-        document.title = CFG[page].title + "（" + CFG[page].era + "）";
+        document.title = "6盤 — " + CFG[page].title + "（" + CFG[page].era + "）";
         eraControllers[page].render();
       }
       document.dispatchEvent(new CustomEvent("pagechange", { detail:page }));

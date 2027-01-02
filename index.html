@@ -1881,7 +1881,7 @@
       (is2P() ? " mode-2p" : " mode-bot");
     updateLabels();
     $("title").textContent = g.title;
-    document.title = "6盤 — " + g.title;
+    document.title = "6盤";
     $("spec").textContent = g.spec;
     $("drawHub").textContent = g.hub;
     var timerNote = timerOn
@@ -3820,11 +3820,8 @@
         b.setAttribute("aria-pressed",
           b.getAttribute("data-page") === page ? "true" : "false");
       });
-      if (page === "classic"){
-        var t = document.getElementById("title");
-        if (t) document.title = "6盤 — " + t.textContent;
-      } else {
-        document.title = "6盤 — " + CFG[page].title + "（" + CFG[page].era + "）";
+      document.title = "6盤";
+      if (page !== "classic"){
         eraControllers[page].render();
       }
       document.dispatchEvent(new CustomEvent("pagechange", { detail:page }));
